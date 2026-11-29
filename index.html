@@ -1,305 +1,956 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E5A3A">
-<title>taxibook dz</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<style>
-:root{--bg:#F6F5EF;--card:#fff;--ink:#14201B;--mute:#67726C;--line:#E2E0D4;--g:#0E5A3A;--gt:#fff;--y:#F4B400;--yt:#1b1500;--ok:#17803d;--bad:#b42318}
-@media (prefers-color-scheme:dark){:root{--bg:#0E1411;--card:#17211C;--ink:#ECF1EE;--mute:#9AA7A0;--line:#2A3831;--g:#3DBE86;--gt:#06180f;--ok:#4cd07f;--bad:#ff8a7a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.6;padding-top:env(safe-area-inset-top,0)}
-.app{max-width:480px;margin:0 auto;padding:0 16px 110px}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 0 6px}
-.brand{font-weight:800;font-size:22px}.brand b{background:var(--y);color:var(--yt);padding:0 8px;border-radius:6px;margin-inline-start:6px;font-size:15px}
-h2{font-size:21px;margin:10px 0 4px}h3{font-size:17px;margin:18px 0 6px}
-.sub,.note{color:var(--mute);font-size:13px;margin:0 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.btn{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:16px;background:var(--y);color:var(--yt);cursor:pointer;margin-top:10px}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}
-.btn.sm{width:auto;padding:7px 14px;font-size:14px;margin:6px 6px 0 0}
-.btn:disabled{opacity:.5}
-a.btn{display:inline-block;text-decoration:none;text-align:center}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
-.tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--line)}
-.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.tag.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
-.price{font-weight:800;color:var(--g)}
-input[type=radio],input[type=checkbox]{width:auto;margin-inline-end:8px}details summary{cursor:pointer;font-weight:600}
-.err{color:var(--bad);font-size:13px;min-height:18px}
-.trip{cursor:pointer}.time{font-size:22px;font-weight:800}
-.step{display:flex;align-items:center;gap:14px}
-.step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
-.qr{display:grid;place-items:center;background:#fff;border-radius:12px;padding:12px;margin:10px auto;width:fit-content}
-.code{font-weight:800;letter-spacing:1px;direction:ltr;text-align:center;font-size:18px}
-.res{border-radius:12px;padding:12px;font-weight:600;margin-top:10px}
-.res.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.res.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
-nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
-nav button{flex:1;max-width:120px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:8px 2px;cursor:pointer}
-nav button span{display:block;font-size:20px}nav button.on{color:var(--g);font-weight:800}
-#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;display:none;max-width:90%}
-#mp .leaflet-container,.leaflet-container{font:inherit}
-</style>
-</head>
-<body>
-<div class="app"><header><div class="brand">taxibook<b>dz</b> <small style="font-size:11px;color:var(--mute);font-weight:600">v10</small></div><span class="tag" id="who"></span></header><main id="v"></main></div>
-<nav id="nav"></nav><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-const sb=supabase.createClient('https://coxfvgybxdatlmgrpdpr.supabase.co','sb_publishable_y4x1o0QH64FaddlSh8nM0w_7IL1gGbA');
-const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const WIL=['الجزائر','وهران','قسنطينة','عنابة','سطيف','البليدة','المدية','تيبازة','بومرداس','تيزي وزو','بجاية','البويرة','الجلفة','الشلف','تلمسان','سيدي بلعباس','غليزان','معسكر','مستغانم','باتنة','بسكرة','ورقلة','غرداية','الأغواط','تيارت','جيجل','سكيكدة','عين الدفلى','برج بوعريريج','المسيلة'];
-const EM={'women only requires':'الرحلة النسائية تتطلب سائقة. حدّدي جنسك في حسابي.','women only':'هذه الرحلة للنساء فقط.','banned':'حسابك موقوف. تواصل مع الإدارة.','invalid or expired code':'الرمز غير صحيح أو منتهي.','vehicle too small':'مركبتك لا تتسع لركاب هذه الرحلة.','same driver':'هذه رحلتك أصلاً.','nothing due':'لا مستحقات جاهزة.','no requests':'لم تعد هذه الطلبات متاحة (قبلها سائق آخر).','invalid time':'اختر موعداً في المستقبل.','invalid route':'حدّد وجهة صحيحة.','driver not approved':'حساب السائق غير معتمد بعد.','seats exceed vehicle capacity':'عدد المقاعد يتجاوز مقاعد مركبتك.','not enough seats':'لا توجد مقاعد كافية.','trip unavailable':'الرحلة غير متاحة.','invalid drop-off':'محطة النزول غير صحيحة.','invalid ccp':'رقم CCP غير صحيح.','forbidden':'غير مسموح لك بهذا الإجراء.','not your trip':'هذه التذكرة ليست لرحلتك.','Invalid login':'الهاتف أو كلمة السر غير صحيحة.','already registered':'هذا الرقم مسجّل من قبل.','Email not confirmed':'يجب إيقاف تأكيد البريد في إعدادات Supabase.'};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',3500)};
-const err=e=>{const m=(e&&e.message)||String(e);const k=Object.keys(EM).find(k=>m.includes(k));toast(k?EM[k]:m)};
-const fmt=d=>new Date(d).toLocaleString('fr-FR',{timeZone:'Africa/Algiers',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const V=h=>{$('#v').innerHTML=h;scrollTo(0,0)};
-const tomorrow=()=>new Date(Date.now()+864e5).toISOString().slice(0,10);
-const wl='<datalist id="w">'+WIL.map(w=>`<option value="${w}">`).join('')+'</datalist>';
-let U=null,P=null,DRV=null,tab='';
-const TABS={passenger:[['s','بحث','🔍'],['b','حجوزاتي','🎫'],['n','إشعارات','🔔'],['a','حسابي','👤']],driver:[['t','رحلاتي','🚕'],['k','مسح','✅'],['n','إشعارات','🔔'],['a','حسابي','👤']],admin:[['d','السائقون','🪪'],['c','الشكاوى','📨'],['m','المستحقات','💰'],['x','أرقام','📊'],['n','إشعارات','🔔'],['a','حسابي','👤']]};
-const HOME={passenger:'s',driver:'t',admin:'d'};
-const VIEWS={s:vSearch,b:vBook,n:vNotif,a:vAcct,t:vTrips,k:vScan,d:vDrivers,x:vStats,c:vCases,m:vDues};
-const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(e){err(e)}b.disabled=false};
+-- taxibook dz : المخطط النظيف v3
+-- تحذير: يمسح كل البيانات الحالية (الحسابات والرحلات والحجوزات) ثم يبني من جديد.
+-- شغّله مرة واحدة فقط في SQL Editor.
 
-/* ---------- الدخول ---------- */
-const mail=p=>p.replace(/\D/g,'')+'@taxibook.dz';
-function authView(mode){mode=mode||'login';const reg=mode==='reg';
-  V(`<h2>${reg?'إنشاء حساب':'تسجيل الدخول'}</h2><p class="sub">أهلاً بك في taxibook dz</p><div class="card">${reg?'<label>الاسم الكامل</label><input id="n" autocomplete="name">':''}<label>رقم الهاتف</label><input id="p" inputmode="tel" dir="ltr" placeholder="0550123456"><label>كلمة السر (6 أحرف على الأقل)</label><input id="w2" type="password"><div class="err" id="e"></div><button class="btn" id="go">${reg?'إنشاء الحساب':'دخول'}</button></div><button class="btn ghost" id="sw">${reg?'لدي حساب':'إنشاء حساب جديد'}</button>`);
-  $('#sw').onclick=()=>authView(reg?'login':'reg');
-  $('#go').onclick=e=>busy(e.target,async()=>{const ph=$('#p').value.replace(/\s/g,''),pw=$('#w2').value,E=$('#e');
-    if(!/^0[567]\d{8}$/.test(ph))return E.textContent='رقم الهاتف غير صحيح (مثال: 0550123456).';
-    if(pw.length<6)return E.textContent='كلمة السر قصيرة.';
-    if(reg){const n=$('#n').value.trim();if(n.length<3)return E.textContent='أدخل اسمك الكامل.';
-      const {data,error}=await sb.auth.signUp({email:mail(ph),password:pw,options:{data:{full_name:n,phone:ph}}});
-      if(error)return err(error);if(!data.session)return E.textContent='تم إنشاء الحساب لكن تأكيد البريد مفعّل في Supabase. أوقفه ثم سجّل الدخول.'}
-    else{const {error}=await sb.auth.signInWithPassword({email:mail(ph),password:pw});if(error)return err(error)}
-    await boot()})}
-async function load(){const a=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle(),b=await sb.from('drivers').select('*').eq('id',U.id).maybeSingle();P=a.data;DRV=b.data}
-async function boot(){const {data}=await sb.auth.getSession();U=data.session&&data.session.user;
-  if(!U){P=null;$('#nav').innerHTML='';$('#who').textContent='';return authView()}
-  await load();if(!P){V('<h2>تعذّر تحميل الحساب</h2><p class="sub">تأكد من تشغيل ملف التحديث في Supabase ثم سجّل الخروج وأعد المحاولة.</p><button class="btn ghost" id="lo">تسجيل الخروج</button>');$('#lo').onclick=out;return}
-  if(P.is_banned){await sb.auth.signOut();U=null;P=null;authView();return toast('حسابك موقوف. تواصل مع الإدارة.')}
-  if(!(TABS[P.role]||[]).some(x=>x[0]===tab))tab=HOME[P.role];
-  $('#who').textContent=P.full_name;nav();show()}
-const out=async()=>{stopLive();await sb.auth.signOut();tab='';boot()};
-function nav(){$('#nav').innerHTML=TABS[P.role].map(x=>`<button data-t="${x[0]}" class="${tab===x[0]?'on':''}"><span>${x[2]}</span>${x[1]}</button>`).join('');
-  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=async()=>{tab=b.dataset.t;if(tab==='a'){await load();}nav();show()})}
-function show(){(VIEWS[tab]||vSearch)()}
+-- ================= 0) المسح وإعادة التهيئة =================
+drop schema public cascade;
+create schema public;
+grant usage on schema public to postgres, anon, authenticated, service_role;
+grant all on schema public to postgres, service_role;
+alter default privileges in schema public grant all on tables to postgres, anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to postgres, anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to postgres, anon, authenticated, service_role;
+delete from auth.users;
+create extension if not exists pgcrypto with schema extensions;
 
-/* ---------- الراكب ---------- */
-function vSearch(){V(`<h2>إلى أين تسافر؟</h2><p class="sub">ابحث عن رحلة. وإن لم تجد، اطلب رحلة وسيصل طلبك للسائقين المتاحين.</p>${wl}<div class="card"><label>من</label><input id="f" list="w" value="الجزائر"><label>إلى (وجهة أو محطة في الطريق)</label><input id="t" list="w" placeholder="المدية"><label>التاريخ</label><input id="d" type="date" value="${tomorrow()}"><button class="btn" id="go">ابحث عن رحلة</button></div><div id="r"></div><h3>طلباتي</h3><div id="mq"><p class="sub">جاري التحميل…</p></div>`);
-  $('#go').onclick=e=>busy(e.target,async()=>{const f=$('#f').value.trim(),t=$('#t').value.trim(),d=$('#d').value;if(!t)return toast('اكتب الوجهة.');
-    const {data,error}=await sb.rpc('search_trips',{p_from:f,p_to:t,p_date:d});if(error)return err(error);
-    $('#r').innerHTML=(data.length?data.map((x,i)=>`<div class="card trip" data-i="${i}"><div class="row"><span class="time">${fmt(x.departs_at).split(' ')[1]}</span><span class="price">${x.price} دج</span></div><b>${esc(x.driver.name)}</b> <span class="note">${esc(x.driver.car)} ${esc(x.driver.color||'')} · ⭐ ${x.driver.rating||'—'}</span><div class="note">💺 ${x.seats_left} متبقية${x.women_only?' · 👩 للنساء فقط':''}${x.luggage_ok===false?' · 🚫 بدون أمتعة':''}${x.stops.length?' · تمر بـ '+x.stops.map(esc).join('، '):''}</div></div>`).join(''):'<p class="sub">لا توجد رحلات لهذا المسار والتاريخ بعد.</p>')+`<div class="card"><b>${data.length?'لا يناسبك موعد؟':'اطلب رحلة'}</b><p class="note">يصل طلبك للسائقين المتاحين، وعند قبول أحدهم تصير الرحلة رسمية وتدفع لتثبيت مقعدك.<br>يرى السائقون اسمك الأول فقط، ولا يظهر رقم هاتفك للسائق إلا بعد أن تحجز مقعداً معه.</p><label>عدد المقاعد</label><input id="rs" type="number" min="1" max="8" value="1"><button class="btn" id="rq">اطلب رحلة إلى ${esc(t)}</button></div>`;
-    $('#r').querySelectorAll('.trip').forEach(c=>c.onclick=()=>vTrip(data[c.dataset.i]));
-    $('#rq').onclick=ev=>busy(ev.target,async()=>{const r=await sb.rpc('create_ride_request',{p_from:f,p_to:t,p_date:d,p_seats:+$('#rs').value||1});if(r.error)return err(r.error);
-      toast(r.data.existing?'لديك طلب مماثل بانتظار سائق.':'تم إرسال طلبك. عدد السائقين المتاحين الذين أُشعروا: '+r.data.drivers);mine()})});
-  async function mine(){const {data,error}=await sb.from('ride_requests').select('*').eq('passenger_id',U.id).order('created_at',{ascending:false}).limit(10);if(error)return err(error);
-    const SN={open:'بانتظار سائق',matched:'قبل سائق: ادفع لتثبيت مقعدك',cancelled:'ملغى'};
-    $('#mq').innerHTML=data.length?data.map((r,i)=>`<div class="card"><div class="row"><b>${esc(r.from_wilaya)} ← ${esc(r.to_place)}</b><span class="tag ${r.status==='matched'?'ok':''}">${SN[r.status]}</span></div><div class="note">${r.travel_date} · ${r.seats} مقعد</div>${r.status==='matched'?`<button class="btn sm" data-m="${i}">احجز وادفع</button>`:''}${r.status==='open'?`<button class="btn ghost sm" data-c="${i}">إلغاء الطلب</button>`:''}</div>`).join(''):'<p class="sub">لا توجد طلبات.</p>';
-    $('#mq').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>busy(b,async()=>{const r=await sb.rpc('get_trip',{p_trip:data[b.dataset.m].trip_id});if(r.error)return err(r.error);if(!r.data)return toast('الرحلة لم تعد متاحة.');vTrip(r.data)}));
-    $('#mq').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>busy(b,async()=>{const {error}=await sb.from('ride_requests').update({status:'cancelled'}).eq('id',data[b.dataset.c].id);if(error)return err(error);mine()}))}
-  mine()}
-function vTrip(t){let n=1;const opts=t.stops.concat([t.to]);
-  V(`<h2>${esc(t.from)} ← ${esc(t.to)}</h2><p class="sub">${fmt(t.departs_at)} · ${esc(t.driver.name)} · نقطة التجمع: ${esc(t.meeting_point||'يحددها السائق')}</p>${t.women_only?'<span class="tag ok">👩 رحلة للنساء فقط</span> ':''}${t.luggage_ok===false?'<span class="tag bad">🚫 بدون أمتعة</span>':''}${t.notes?'<p class="note">'+esc(t.notes)+'</p>':''}<div class="card"><label>محطة النزول (السعر ثابت)</label><select id="dp">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select><label>عدد المقاعد</label><div class="step"><button id="m">−</button><b id="c">1</b><button id="p">+</button></div><div class="row"><b>المجموع</b><b class="price" id="tot"></b></div></div><button class="btn ghost" data-map="${t.id}">🗺 نقطة التجمع على الخريطة</button><button class="btn" id="nx">التالي: الدفع</button><button class="btn ghost" id="bk">رجوع</button>`);
-  const u=()=>{$('#c').textContent=n;$('#tot').textContent=n*t.price+' دج'};u();$('#bk').onclick=vSearch;
-  $('#m').onclick=()=>{if(n>1){n--;u()}};$('#p').onclick=()=>{if(n<t.seats_left){n++;u()}};
-  $('#nx').onclick=()=>vPay(t,n,$('#dp').value)}
-function vPay(t,n,drop){const tot=n*t.price;
-  V(`<h2>الدفع</h2><div class="card"><div class="row"><span>${esc(t.from)} ← ${esc(t.to)}</span><span>${fmt(t.departs_at)}</span></div><div class="row"><span>النزول في</span><b>${esc(drop)}</b></div><div class="row"><span>${n} مقعد × ${t.price} دج</span><b class="price">${tot} دج</b></div></div><h3>طريقة الدفع</h3><label class="card"><input type="radio" name="pm" checked> الذهبية (بريد الجزائر)</label><label class="card"><input type="radio" name="pm"> بطاقة CIB</label><div class="card"><label>رقم البطاقة</label><input id="cn" inputmode="numeric" dir="ltr" placeholder="0000 0000 0000 0000"><p class="note">وضع تجريبي: لا يُسحب أي مال ولا تُحفظ بيانات البطاقة. في النسخة الحقيقية تُحوَّل إلى صفحة الدفع الرسمية.</p></div><div class="err" id="e"></div><button class="btn" id="pay">ادفع ${tot} دج</button><button class="btn ghost" id="bk">رجوع</button>`);
-  $('#bk').onclick=()=>vTrip(t);
-  $('#pay').onclick=e=>busy(e.target,async()=>{if($('#cn').value.replace(/\D/g,'').length<12)return $('#e').textContent='أدخل رقم بطاقة (للتجربة: أي 16 رقماً).';
-    const s=await sb.rpc('start_checkout',{p_trip:t.id,p_seats:n,p_drop:drop});if(s.error)return err(s.error);
-    const r=await sb.rpc('dev_confirm_payment',{p_session:s.data.id});if(r.error)return err(r.error);
-    if(r.data.result==='confirmed')vTicket(r.data.ticket,true);else{V('<h2>امتلأت الرحلة</h2><p class="sub">سيُسترجع مبلغك. اختر رحلة أخرى.</p><button class="btn" id="b2">رجوع للبحث</button>');$('#b2').onclick=vSearch}})}
-function vTicket(code,fresh){V(`<h2>${fresh?'تم الحجز ✓':'تذكرتك'}</h2><p class="sub">أظهر الرمز للسائق عند الصعود.</p><div class="card"><div class="qr" id="q"></div><div class="code">${esc(code)}</div></div><button class="btn ghost" id="bk">رجوع</button>`);
-  try{new QRCode($('#q'),{text:code,width:180,height:180})}catch(e){}$('#bk').onclick=()=>{tab='b';nav();vBook()}}
-async function vBook(){V('<h2>حجوزاتي</h2><p class="sub">جاري التحميل…</p>');
-  const {data,error}=await sb.from('bookings').select('id,trip_id,ticket_code,seats,drop_off,status,total_price,trips(from_wilaya,to_wilaya,departs_at),reviews(rating)').order('created_at',{ascending:false});if(error)return err(error);
-  const ST={paid:'مدفوعة',used:'مستعملة',refund_due:'استرجاع قيد المعالجة',refunded:'مُسترجعة'};
-  V('<h2>حجوزاتي</h2>'+SOS+(data.length?data.map((b,i)=>`<div class="card"><div class="row"><b>${esc(b.trips.from_wilaya)} ← ${esc(b.trips.to_wilaya)}</b><span class="tag ${b.status==='paid'?'ok':''}">${ST[b.status]}</span></div><div class="note">${fmt(b.trips.departs_at)} · نزول: ${esc(b.drop_off)} · ${b.seats} مقعد · ${b.total_price} دج</div><button class="btn sm" data-i="${i}">عرض التذكرة</button><button class="btn ghost sm" data-call="${b.trip_id}">📞 اتصال بالسائق</button><button class="btn ghost sm" data-share="${b.trip_id}" data-info="${esc(b.trips.from_wilaya+' ← '+b.trips.to_wilaya+' · '+fmt(b.trips.departs_at))}">↗ مشاركة الرحلة</button><button class="btn ghost sm" data-rc="${i}">🧾 إيصال</button><button class="btn ghost sm" data-chat="${b.trip_id}" data-title="${esc(b.trips.from_wilaya+' ← '+b.trips.to_wilaya)}">💬 محادثة</button><button class="btn ghost sm" data-map="${b.trip_id}">🗺 نقطة التجمع</button><button class="btn ghost sm" data-track="${b.trip_id}">📡 تتبع الرحلة</button>${b.status==='used'?((Array.isArray(b.reviews)?b.reviews[0]:b.reviews)?'<div class="note">تقييمك: '+'★'.repeat((Array.isArray(b.reviews)?b.reviews[0]:b.reviews).rating)+'</div>':`<div class="row"><select id="rt${i}" style="width:70px"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><button class="btn sm" data-r="${i}">قيّم السائق</button></div>`):''}</div>`).join(''):'<p class="sub">لا توجد حجوزات بعد.</p>'));
-  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>vTicket(data[b.dataset.i].ticket_code));
-  document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>vReceipt(data[b.dataset.rc]));
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>busy(b,async()=>{const i=b.dataset.r,{error}=await sb.rpc('rate_booking',{p_booking:data[i].id,p_rating:+$('#rt'+i).value,p_note:null});if(error)return err(error);toast('شكراً لتقييمك');vBook()}))}
-async function vNotif(){const {data,error}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(30);if(error)return err(error);
-  V('<h2>الإشعارات</h2>'+(data.length?data.map(n=>`<div class="card"><b>${esc(n.title)}</b><div class="note">${esc(n.body||'')} · ${fmt(n.created_at)}</div></div>`).join(''):'<p class="sub">لا توجد إشعارات.</p>'));
-  const un=data.filter(n=>!n.is_read).map(n=>n.id);if(un.length)sb.from('notifications').update({is_read:true}).in('id',un)}
+-- ================= 1) الجداول (13 جدولاً) =================
+create table settings (key text primary key, value int not null check (value >= 0));
+insert into settings values ('commission_per_seat', 100), ('payout_hold_hours', 24);
 
-/* ---------- الحساب + طلب السائق ---------- */
-function vAcct(){const roleN={passenger:'راكب',driver:'سائق',admin:'مدير'}[P.role];
-  let h=`<h2>حسابي</h2><div class="card"><div class="row"><span>الاسم</span><b>${esc(P.full_name)}</b></div><div class="row"><span>الهاتف</span><b dir="ltr">${esc(P.phone||'')}</b></div><div class="row"><span>الدور</span><span class="tag ok">${roleN}</span></div></div>`;
-  const F=[['i','رقم الهوية'],['l','رقم رخصة السياقة'],['m','نوع وطراز المركبة'],['c','اللون'],['r','رقم التسجيل'],['s','عدد المقاعد (1-8)'],['k','رقم حساب CCP لاستلام المستحقات']];
-  if(P.role==='passenger'){
-    if(DRV&&DRV.status==='pending')h+='<div class="card"><span class="tag">طلب السائق قيد المراجعة</span><p class="note">ستصلك رسالة عند قرار الإدارة، ثم اضغط «تحديث».</p></div>';
-    else{if(DRV&&DRV.status==='rejected')h+=`<div class="res bad">رُفض طلبك: ${esc(DRV.reject_reason||'وثائق غير كاملة')}. عدّل بياناتك وأرسل من جديد.</div>`;
-      h+=`<h3>التسجيل كسائق</h3><div class="card">${F.map(f=>`<label>${f[1]}</label><input id="a${f[0]}">`).join('')}<label>صورة الهوية</label><input type="file" id="fid" accept="image/*"><label>صورة رخصة السياقة</label><input type="file" id="fl" accept="image/*"><label>صورة بطاقة المركبة</label><input type="file" id="fc" accept="image/*"><p class="note">رقم CCP والوثائق يراها المدير فقط.</p><div class="err" id="e"></div><button class="btn" id="ap">إرسال الطلب للإدارة</button></div>`}}
-  V(h+EXTRA()+CASEFORM+HELP+'<button class="btn ghost" id="rf">تحديث</button><button class="btn ghost" id="lo">تسجيل الخروج</button>');
-  $('#lo').onclick=out;$('#rf').onclick=()=>boot();acctExtras();
-  $('#cs').onclick=e=>busy(e.target,async()=>{const o=$('#cc').selectedOptions[0];const {error}=await sb.from('cases').insert({author_id:U.id,kind:o.dataset.k,category:o.textContent,body:$('#cb').value.trim()||null});if(error)return err(error);$('#cb').value='';toast('تم إرسالها للإدارة')});
-  if($('#ap'))$('#ap').onclick=e=>busy(e.target,async()=>{const v=k=>$('#a'+k).value.trim(),s=+v('s');
-    if(!v('i')||!v('l')||!v('m')||!v('r'))return $('#e').textContent='أكمل بيانات الهوية والرخصة والمركبة.';
-    if(!(s>=1&&s<=8))return $('#e').textContent='عدد المقاعد بين 1 و8.';
-    const docs={};for(const [k,id] of [['id','fid'],['license','fl'],['car','fc']]){const f=$('#'+id).files[0];if(!f)return $('#e').textContent='ارفع صور الوثائق الثلاث.';const path=U.id+'/'+k+'-'+Date.now()+'.jpg';const up=await sb.storage.from('driver-docs').upload(path,f,{upsert:true,contentType:f.type||'image/jpeg'});if(up.error)return err(up.error);docs[k]=path}
-    const {error}=await sb.rpc('apply_as_driver',{p_id_number:v('i'),p_license:v('l'),p_model:v('m'),p_color:v('c'),p_plate:v('r'),p_seats:s,p_docs:docs,p_ccp:v('k')});
-    if(error)return err(error);toast('تم إرسال طلبك للإدارة');await load();vAcct()})}
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  full_name text not null default 'مستخدم',
+  phone text unique,
+  role text not null default 'passenger' check (role in ('passenger','driver','admin')),
+  gender text check (gender in ('male','female')),
+  is_banned boolean not null default false,
+  ban_reason text,
+  created_at timestamptz not null default now()
+);
 
-/* ---------- السائق ---------- */
-async function vTrips(){const a=await sb.from('trips').select('*,trip_stops(name,seq)').eq('driver_id',U.id).order('departs_at',{ascending:false}).limit(20),r=await sb.rpc('driver_open_requests');if(a.error)return err(a.error);
-  const data=a.data,reqs=r.data||[],av=!!(DRV&&DRV.is_available);
-  const SN={open:'مفتوحة',full:'مكتملة',departed:'انطلقت',completed:'انتهت',cancelled:'ملغاة'};
-  V(`<h2>لوحة السائق</h2>${wl}<div class="card" id="ern"><div class="note">جاري تحميل الأرباح…</div></div><div class="card"><div class="row"><div><b>متاح لاستقبال الطلبات</b><div class="note">فعّلها ليصلك إشعار عند وجود من يبحث عن رحلة.</div></div><button class="btn sm" id="av">${av?'🟢 متاح · إيقاف':'⚪ غير متاح · تفعيل'}</button></div></div><div id="acc"></div><h3>أشخاص يبحثون عن رحلة</h3>${reqs.length?reqs.map((g,i)=>`<div class="card"><div class="row"><b>${esc(g.from)} ← ${esc(g.to)}</b><span class="tag">${g.people} أشخاص · ${g.seats} مقعد</span></div><div class="note">بتاريخ ${esc(g.date)}</div>${(g.passengers||[]).map(p=>`<div class="note">👤 ${esc(p.name)} · ${p.seats} مقعد</div>`).join('')}<div class="note">يظهر لك رقم الراكب عند حجزه مقعداً معك.</div><button class="btn sm" data-g="${i}">قبول الرحلة</button></div>`).join(''):'<p class="sub">لا توجد طلبات الآن. فعّل «متاح» وستصلك إشعارات عند وصول طلب جديد.</p>'}<h3>رحلاتي</h3>${data.map(t=>`<div class="card"><div class="row"><b>${esc(t.from_wilaya)} ← ${esc(t.to_wilaya)}</b><span class="tag ${t.status==='open'?'ok':''}">${SN[t.status]}</span></div><div class="note">${fmt(t.departs_at)} · ${t.seats_total-t.seats_left}/${t.seats_total} محجوزة · ${t.driver_price} دج</div>${['open','full'].includes(t.status)?`<button class="btn sm" data-a="departed" data-id="${t.id}">انطلقت</button><button class="btn ghost sm" data-a="cancelled" data-id="${t.id}">إلغاء</button>`:''}${t.status==='departed'?`<button class="btn sm" data-a="completed" data-id="${t.id}">انتهت الرحلة</button>`:''}<button class="btn ghost sm" data-p="${t.id}">الركاب</button><button class="btn ghost sm" data-chat="${t.id}" data-title="${esc(t.from_wilaya+' ← '+t.to_wilaya)}">💬 محادثة</button>${['open','full'].includes(t.status)?`<button class="btn ghost sm" data-mp="${t.id}">📍 نقطة التجمع</button>`:''}${t.status==='departed'?`<button class="btn sm" data-live="${t.id}">${LIVE.trip===t.id?'⏹ إيقاف مشاركة الموقع':'📡 مشاركة موقعي المباشر'}</button>`:''}${['open','full','departed'].includes(t.status)?`<button class="btn ghost sm" data-x="${t.id}">تحويل لسائق آخر</button>`:''}<div id="pp${t.id}"></div></div>`).join('')||'<p class="sub">لا توجد رحلات بعد.</p>'}<div class="card"><b>استلام رحلة من سائق آخر</b><input id="tk" dir="ltr" placeholder="رمز التحويل"><button class="btn sm" id="tka">استلام</button></div><details class="card"><summary>نشر رحلة بنفسي (اختياري)</summary><label>من</label><input id="f" list="w" value="الجزائر"><label>إلى</label><input id="t" list="w"><label>محطات الطريق (مفصولة بفاصلة)</label><input id="st"><label>نقطة التجمع</label><input id="mp"><div class="row"><div style="flex:1"><label>التاريخ</label><input id="d" type="date" value="${tomorrow()}"></div><div style="flex:1"><label>الساعة</label><input id="h" type="time" value="08:00"></div></div><div class="row"><div style="flex:1"><label>المقاعد</label><input id="n" type="number" min="1" max="8" value="${DRV?DRV.seats:4}"></div><div style="flex:1"><label>سعر المقعد لك (دج)</label><input id="pr" type="number"></div></div><label style="display:block;margin:8px 0"><input type="checkbox" id="lg" checked>تسمح بالأمتعة</label>${P.gender==='female'?'<label style="display:block;margin:8px 0"><input type="checkbox" id="wo">رحلة للنساء فقط</label>':'<div class="note">الرحلة النسائية متاحة للسائقات اللواتي حدّدن جنسهن (أنثى) في حسابي.</div>'}<label>ملاحظات للركاب (اختياري)</label><input id="nt" placeholder="مكيّفة، لا تدخين…"><div class="err" id="e"></div><button class="btn" id="go">نشر الرحلة</button></details>`);
-  $('#av').onclick=e=>busy(e.target,async()=>{const {error}=await sb.rpc('set_available',{p_on:!av});if(error)return err(error);await load();vTrips()});
-  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=reqs[b.dataset.g];
-    $('#acc').innerHTML=`<div class="card"><b>قبول: ${esc(g.from)} ← ${esc(g.to)} (${esc(g.date)})</b><p class="note">بعد القبول تصير الرحلة رسمية ويُشعَر الركاب ليدفعوا ويثبّتوا مقاعدهم، وتظهر لمن يبحث عن وجهة قريبة.</p><div class="row"><div style="flex:1"><label>ساعة الانطلاق</label><input id="at" type="time" value="08:00"></div><div style="flex:1"><label>سعر المقعد لك (دج)</label><input id="ap" type="number" placeholder="1500"></div></div><label>نقطة التجمع</label><input id="am"><label>محطات الطريق (اختياري، مفصولة بفاصلة)</label><input id="as"><div class="err" id="ae"></div><button class="btn" id="ok">تأكيد وجعل الرحلة رسمية</button></div>`;
-    $('#acc').scrollIntoView({behavior:'smooth'});
-    $('#ok').onclick=e=>busy(e.target,async()=>{const pr=+$('#ap').value,tm=$('#at').value;if(!tm||!(pr>=100))return $('#ae').textContent='أدخل الساعة وسعراً صحيحاً.';
-      const stops=$('#as').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);
-      const x=await sb.rpc('accept_requests',{p_from:g.from,p_to:g.to,p_date:g.date,p_time:tm,p_price:pr,p_meeting:$('#am').value.trim()||null,p_stops:stops});if(x.error)return err(x.error);
-      toast('أصبحت الرحلة رسمية. ركاب: '+x.data.people);vTrips()})});
-  $('#go').onclick=e=>busy(e.target,async()=>{const v=k=>$('#'+k).value.trim(),E=$('#e');
-    if(!v('f')||!v('t')||v('f')===v('t'))return E.textContent='حدّد انطلاقاً ووجهة مختلفين.';
-    if(!(+v('pr')>=100))return E.textContent='أدخل سعراً صحيحاً.';
-    const dep=new Date(v('d')+'T'+v('h')+':00+01:00');if(isNaN(dep)||dep<new Date())return E.textContent='اختر موعداً في المستقبل.';
-    const {data:t,error}=await sb.from('trips').insert({driver_id:U.id,from_wilaya:v('f'),to_wilaya:v('t'),meeting_point:v('mp')||null,departs_at:dep.toISOString(),seats_total:+v('n'),driver_price:+v('pr'),luggage_ok:$('#lg').checked,women_only:!!($('#wo')&&$('#wo').checked),notes:v('nt')||null}).select().single();
-    if(error)return err(error);
-    const stops=v('st').split(/[,،]/).map(s=>s.trim()).filter(Boolean);
-    if(stops.length){const q=await sb.from('trip_stops').insert(stops.map((name,i)=>({trip_id:t.id,seq:i+1,name})));if(q.error)return err(q.error)}
-    toast('تم نشر الرحلة');vTrips()});
-  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>busy(b,async()=>{const {error}=await sb.rpc('set_trip_status',{p_trip:b.dataset.id,p_status:b.dataset.a});if(error)return err(error);vTrips()}));
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>busy(b,async()=>{const {data,error}=await sb.rpc('trip_passengers',{p_trip:b.dataset.p});if(error)return err(error);$('#pp'+b.dataset.p).innerHTML=data.length?data.map(x=>`<div class="note">• ${esc(x.name)} · ${x.seats} مقعد${x.drop_off?' · نزول: '+esc(x.drop_off):''}${x.status==='awaiting_payment'?' · بانتظار الدفع':''}${x.phone?' · <a href="tel:'+esc(x.phone)+'" dir="ltr">📞 '+esc(x.phone)+'</a>':''}${x.rating?' · ⭐ '+x.rating:''}${x.status==='used'&&!x.rated&&x.booking_id?' <select style="width:64px;display:inline-block"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select> <button class="btn sm" data-rp="'+x.booking_id+'">قيّم الراكب</button>':''}</div>`).join(''):'<div class="note">لا ركاب بعد.</div>'}));
-  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>busy(b,async()=>{const {data,error}=await sb.rpc('create_transfer',{p_trip:b.dataset.x});if(error)return err(error);$('#pp'+b.dataset.x).innerHTML=`<div class="res ok">رمز التحويل: <b dir="ltr">${esc(data)}</b><br>أعطه للسائق الآخر خلال 30 دقيقة.</div>`}));
-  $('#tka').onclick=e=>busy(e.target,async()=>{const {data,error}=await sb.rpc('accept_transfer',{p_token:$('#tk').value});if(error)return err(error);toast(data.result==='accepted'?'أصبحت الرحلة لك':'بانتظار موافقة الإدارة');vTrips()});loadEarn()}
+create table drivers (
+  id uuid primary key references profiles on delete cascade,
+  status text not null default 'pending' check (status in ('pending','approved','rejected','suspended')),
+  id_number text not null,
+  license_number text not null,
+  car_model text not null,
+  car_color text,
+  plate text not null,
+  seats int not null check (seats between 1 and 8),
+  docs jsonb not null default '{}',
+  ccp text,
+  license_expiry date,
+  insurance_expiry date,
+  is_available boolean not null default false,
+  reject_reason text,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
 
-async function camScan(done){if(!('BarcodeDetector' in window))return toast('الكاميرا غير مدعومة في هذا المتصفح. أدخل الرمز يدوياً.');
-  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){return toast('لم يُسمح بالكاميرا.')}
-  const v=document.createElement('video');v.srcObject=st;v.setAttribute('playsinline','');v.style.cssText='width:100%;border-radius:12px;margin-top:8px';$('#cam').appendChild(v);await v.play();
-  const det=new BarcodeDetector({formats:['qr_code']});let on=true;const stop=()=>{on=false;st.getTracks().forEach(t=>t.stop());v.remove()};
-  const loop=async()=>{if(!on)return;try{const r=await det.detect(v);if(r.length){stop();done(r[0].rawValue);return}}catch(e){}setTimeout(loop,300)};loop()}
-function vScan(){V('<h2>مسح التذاكر</h2><p class="sub">امسح رمز QR بالكاميرا أو أدخل رمز التذكرة (TB-…).</p><div class="card"><input id="c" dir="ltr" placeholder="TB-XXXXXXXXXX"><button class="btn" id="go">تحقق</button><button class="btn ghost" id="cm">📷 مسح بالكاميرا</button><div id="cam"></div><div id="r"></div></div>');$('#cm').onclick=()=>camScan(c=>{$('#c').value=c;$('#go').click()});
-  $('#go').onclick=e=>busy(e.target,async()=>{const {data,error}=await sb.rpc('scan_ticket',{p_code:$('#c').value});if(error)return err(error);
-    const ok=data.result==='valid',R=$('#r');
-    R.innerHTML=data.result==='invalid'?'<div class="res bad">✗ تذكرة غير صالحة</div>':`<div class="res ${ok?'ok':'bad'}">${ok?'✓ تذكرة صالحة':'✗ استُعملت من قبل ('+fmt(data.used_at)+')'}<br>الراكب: ${esc(data.passenger)}<br>${esc(data.route)} · نزول: ${esc(data.drop_off)}<br>${fmt(data.departs)} · ${data.seats} مقعد</div>`})}
+create table trips (
+  id uuid primary key default gen_random_uuid(),
+  driver_id uuid not null references drivers,
+  from_place text not null,
+  to_place text not null check (to_place <> from_place),
+  stops text[] not null default '{}',
+  meeting_point text,
+  meeting_lat double precision,
+  meeting_lng double precision,
+  departs_at timestamptz not null,
+  seats_total int not null check (seats_total between 1 and 8),
+  seats_left int not null check (seats_left >= 0),
+  price int not null check (price >= 100),
+  women_only boolean not null default false,
+  luggage_ok boolean not null default true,
+  notes text,
+  status text not null default 'open' check (status in ('open','full','departed','completed','cancelled')),
+  completed_at timestamptz,
+  live_lat double precision,
+  live_lng double precision,
+  live_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index trips_search_idx on trips (from_place, departs_at);
 
-/* ---------- المدير ---------- */
-async function vDrivers(){const a=await sb.from('drivers').select('*,profiles(full_name,phone)').order('created_at',{ascending:false}),b=await sb.from('driver_payout_accounts').select('*');
-  if(a.error)return err(a.error);const ccp={};(b.data||[]).forEach(x=>ccp[x.driver_id]=x.ccp_number);
-  const SN={pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض',suspended:'موقوف'};
-  V('<h2>طلبات السائقين</h2>'+(a.data.length?a.data.map((d,i)=>`<div class="card"><div class="row"><b>${esc(d.profiles&&d.profiles.full_name)}</b><span class="tag ${d.status==='approved'?'ok':d.status==='rejected'?'bad':''}">${SN[d.status]}</span></div><div class="note">هاتف: ${esc(d.profiles&&d.profiles.phone)} · هوية: ${esc(d.id_number)} · رخصة: ${esc(d.license_number)}<br>${esc(d.car_model)} ${esc(d.car_color||'')} · ${esc(d.plate)} · ${d.seats} مقاعد<br>CCP (للمدير فقط): <b dir="ltr">${esc(ccp[d.id]||'—')}</b></div><div id="dc${i}"></div><button class="btn ghost sm" data-d="${i}">عرض الوثائق</button>${d.status==='pending'?`<button class="btn sm" data-ok="1" data-id="${d.id}">قبول</button><button class="btn ghost sm" data-ok="0" data-id="${d.id}">رفض</button>`:''}</div>`).join(''):'<p class="sub">لا توجد طلبات بعد.</p>'));
-  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>busy(b,async()=>{const ok=b.dataset.ok==='1';const why=ok?null:(prompt('سبب الرفض؟','وثائق غير كاملة')||'وثائق غير كاملة');
-    const {error}=await sb.rpc('admin_review_driver',{p_driver:b.dataset.id,p_approve:ok,p_reason:why});if(error)return err(error);vDrivers()}));
-  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>busy(b,async()=>{const d=a.data[b.dataset.d],docs=d.documents||{},out=[],N={id:'الهوية',license:'الرخصة',car:'بطاقة المركبة'};for(const k in docs){const r=await sb.storage.from('driver-docs').createSignedUrl(docs[k],600);if(r.data)out.push(`<a href="${r.data.signedUrl}" target="_blank" rel="noopener">${N[k]||k}</a>`)}$('#dc'+b.dataset.d).innerHTML=out.length?'<div class="note">'+out.join(' · ')+'</div>':'<div class="note">لا وثائق مرفوعة.</div>'}));adminExtras()}
-async function vStats(){const a=await sb.rpc('admin_daily',{p_days:30}),s=await sb.from('settings').select('*');if(a.error)return err(a.error);
-  const sum=k=>a.data.reduce((x,r)=>x+Number(r[k]),0),fee=(s.data.find(x=>x.key==='commission_per_seat')||{}).value;
-  V(`<h2>الإحصائيات (30 يوماً)</h2><div class="card"><div class="row"><span>الحجوزات</span><b>${sum('n_bookings')}</b></div><div class="row"><span>المقاعد</span><b>${sum('n_seats')}</b></div><div class="row"><span>أرباح التطبيق</span><b class="price">${sum('commission')} دج</b></div><div class="row"><span>مستحقات السائقين</span><b>${sum('driver_due')} دج</b></div></div>${a.data.map(r=>`<div class="card"><div class="row"><b>${r.stat_day}</b><span>${r.n_bookings} حجز · ${r.commission} دج</span></div></div>`).join('')}<h3>الإعدادات</h3><div class="card"><label>عمولة المقعد (دج)</label><input id="f" type="number" min="0" value="${fee}"><p class="note">تنطبق على الحجوزات الجديدة فقط.</p><button class="btn" id="sv">حفظ</button></div>`);
-  $('#sv').onclick=e=>busy(e.target,async()=>{const {error}=await sb.rpc('admin_set_setting',{p_key:'commission_per_seat',p_value:+$('#f').value});if(error)return err(error);toast('تم الحفظ')})}
+create table requests (
+  id uuid primary key default gen_random_uuid(),
+  passenger_id uuid not null references profiles,
+  from_place text not null,
+  to_place text not null,
+  travel_date date not null,
+  seats int not null check (seats between 1 and 8),
+  status text not null default 'open' check (status in ('open','matched','cancelled')),
+  trip_id uuid references trips,
+  created_at timestamptz not null default now()
+);
 
-const CASEFORM='<h3>شكوى أو اقتراح</h3><div class="card"><select id="cc"><optgroup label="شكوى"><option data-k="complaint">عدم احترام موعد الرحلة</option><option data-k="complaint">سوء المعاملة</option><option data-k="complaint">مشكلة في الحجز أو الدفع</option><option data-k="complaint">مشكلة في المركبة</option><option data-k="complaint">عدم تنفيذ الرحلة</option></optgroup><optgroup label="اقتراح"><option data-k="suggestion">إضافة منطقة أو بلدية</option><option data-k="suggestion">إضافة خط جديد</option><option data-k="suggestion">وسيلة دفع جديدة</option><option data-k="suggestion">تحسين ميزة موجودة</option><option data-k="suggestion">مشكلة تقنية</option></optgroup></select><input id="cb" placeholder="اشرح بإيجاز"><button class="btn ghost" id="cs">إرسال</button></div>';
-async function vCases(){const {data,error}=await sb.from('cases').select('*,profiles(full_name)').order('created_at',{ascending:false}).limit(40);if(error)return err(error);
-  const tr=await sb.from('trip_transfers').select('*,trips(from_wilaya,to_wilaya,departs_at)').eq('status','awaiting_admin'),T=tr.data||[];
-  const SN={new:'جديدة',in_review:'قيد المراجعة',resolved:'تمت المعالجة'};
-  V('<h2>الشكاوى والاقتراحات</h2><div class="card"><b>📢 إعلان لكل المستخدمين</b><input id="bt" placeholder="العنوان"><input id="bb" placeholder="النص"><button class="btn sm" id="bsend">إرسال</button></div>'+(T.length?'<h3>تحويلات رحلات بعد الانطلاق تنتظر موافقتك</h3>'+T.map((x,i)=>`<div class="card"><b>${esc(x.trips.from_wilaya)} ← ${esc(x.trips.to_wilaya)}</b><div class="note">${fmt(x.trips.departs_at)} · طلب سائق تسليم الرحلة لسائق آخر بعد انطلاقها.</div><button class="btn sm" data-tk="1" data-ti="${i}">موافقة</button><button class="btn ghost sm" data-tk="0" data-ti="${i}">رفض</button></div>`).join('')+'<h3>الشكاوى والاقتراحات</h3>':'')+(data.length?data.map((c,i)=>`<div class="card"><div class="row"><b>${c.kind==='complaint'?'شكوى':'اقتراح'}: ${esc(c.category)}</b><span class="tag ${c.status==='resolved'?'ok':c.status==='new'?'bad':''}">${SN[c.status]}</span></div><div class="note">${esc(c.profiles&&c.profiles.full_name)} · ${fmt(c.created_at)}<br>${esc(c.body||'بدون تفاصيل')}${c.admin_reply?'<br>ردّك: '+esc(c.admin_reply):''}</div>${c.status!=='resolved'?`<button class="btn sm" data-i="${i}" data-s="resolved">رد وإغلاق</button><button class="btn ghost sm" data-i="${i}" data-s="in_review">قيد المراجعة</button>`:''}</div>`).join(''):'<p class="sub">لا توجد شكاوى أو اقتراحات.</p>'));
-  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>busy(b,async()=>{const c=data[b.dataset.i],rp=prompt('نص الرد للمستخدم:','تمت المعالجة.');if(rp===null)return;const {error}=await sb.rpc('admin_reply_case',{p_id:c.id,p_status:b.dataset.s,p_reply:rp});if(error)return err(error);vCases()}));
-  document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>busy(b,async()=>{const ok=b.dataset.tk==='1',why=prompt('سبب القرار (يُسجَّل في السجل):','')||'';const {error}=await sb.rpc('admin_decide_transfer',{p_id:T[b.dataset.ti].id,p_approve:ok,p_reason:why});if(error)return err(error);toast(ok?'تمت الموافقة':'تم الرفض');vCases()}));
-  $('#bsend').onclick=e=>busy(e.target,async()=>{const t=$('#bt').value.trim();if(!t)return toast('اكتب العنوان.');if(!confirm('إرسال الإعلان لكل المستخدمين؟'))return;const {data,error}=await sb.rpc('admin_broadcast',{p_title:t,p_body:$('#bb').value.trim()||null});if(error)return err(error);toast('أُرسل إلى '+data+' مستخدم')})}
-async function vDues(){const {data,error}=await sb.rpc('admin_driver_dues');if(error)return err(error);
-  V('<h2>مستحقات السائقين</h2><p class="sub">رحلات انتهت ومرّت مدة التعليق وبلا شكوى مفتوحة. تحويل المال يتم خارج التطبيق، ثم تسجّله هنا.</p>'+(data.length?data.map((d,i)=>`<div class="card"><div class="row"><b>${esc(d.driver_name)}</b><b class="price">${d.amount} دج</b></div><div class="note">${d.n_bookings} حجز · CCP: <b dir="ltr">${esc(d.ccp||'—')}</b></div><button class="btn sm" data-i="${i}">سجّلت التحويل</button></div>`).join(''):'<p class="sub">لا توجد مستحقات جاهزة.</p>'));
-  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>busy(b,async()=>{if(!confirm('هل حوّلت المبلغ فعلاً؟'))return;const {error}=await sb.rpc('admin_pay_driver',{p_driver:data[b.dataset.i].due_driver,p_note:null});if(error)return err(error);toast('تم التسجيل');vDues()}))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(!b)return;
-  busy(b,async()=>{const {data,error}=await sb.rpc('trip_driver_contact',{p_trip:b.dataset.call});if(error)return err(error);if(!data||!data.phone)return toast('رقم السائق غير متاح.');
-    const c=b.closest('.card'),o=c.querySelector('.dc');if(o)o.remove();
-    c.insertAdjacentHTML('beforeend',`<div class="dc res ok">السائق: ${esc(data.name)} · <a href="tel:${esc(data.phone)}" dir="ltr">📞 ${esc(data.phone)}</a></div>`)})});
+create table payouts (
+  id uuid primary key default gen_random_uuid(),
+  driver_id uuid not null references drivers,
+  amount bigint not null check (amount > 0),
+  note text,
+  paid_at timestamptz not null default now()
+);
 
-const SOS='<div class="card"><b>🆘 طوارئ</b><div class="note">اتصال سريع (تحقق من الأرقام الرسمية في منطقتك):</div><a class="btn sm" href="tel:17">الشرطة 17</a><a class="btn sm" href="tel:1055">الدرك 1055</a><a class="btn sm" href="tel:14">الحماية المدنية 14</a><button class="btn ghost sm" id="sloc">📍 أرسل موقعي</button></div>';
-const HELP='<h3>المساعدة والشروط</h3><details class="card"><summary>كيف يعمل الحجز؟</summary><p class="note">ابحث عن رحلة، اختر محطة النزول وعدد المقاعد، ثم ادفع. لا يُثبَّت المقعد إلا بعد نجاح الدفع، والسعر ثابت لجميع المحطات.</p></details><details class="card"><summary>الإلغاء والاسترجاع</summary><p class="note">لا يمكن للراكب إلغاء الحجز بعد الدفع. وإذا ألغى السائق الرحلة أو لم ينفذها يُسترجع المبلغ كاملاً.</p></details><details class="card"><summary>الخصوصية</summary><p class="note">لا يظهر رقم هاتفك للسائق إلا بعد حجزك مقعداً معه، ولا يرى بقية السائقين إلا اسمك الأول. رقم CCP والوثائق يراها المدير فقط.</p></details><details class="card"><summary>الشروط (نسخة تجريبية)</summary><p class="note">هذا نص مؤقت للتجربة، وسيُستبدل بالشروط وسياسة الخصوصية النهائية قبل الإطلاق.</p></details>';
-function vReceipt(b){V(`<h2>إيصال الحجز</h2><div class="card"><div class="row"><span>رقم التذكرة</span><b dir="ltr">${esc(b.ticket_code)}</b></div><div class="row"><span>المسار</span><b>${esc(b.trips.from_wilaya)} ← ${esc(b.trips.to_wilaya)}</b></div><div class="row"><span>الموعد</span><b>${fmt(b.trips.departs_at)}</b></div><div class="row"><span>النزول في</span><b>${esc(b.drop_off)}</b></div><div class="row"><span>المقاعد</span><b>${b.seats}</b></div><div class="row"><span>المبلغ</span><b class="price">${b.total_price} دج</b></div><p class="note">وضع تجريبي: لا مبالغ حقيقية.</p></div><button class="btn ghost" id="bk">رجوع</button>`);$('#bk').onclick=vBook}
-async function loadEarn(){const r=await sb.rpc('driver_earnings'),e=$('#ern');if(!e)return;const d=r.data||{};
-  e.innerHTML=`<b>أرباحي</b><div class="row"><span>مستحقات لم تُحوَّل بعد</span><b class="price">${d.pending||0} دج</b></div><div class="row"><span>ما حُوِّل إليك</span><b>${d.total_paid||0} دج</b></div><div class="row"><span>حجوزات / ركاب</span><b>${d.bookings||0} / ${d.passengers||0}</b></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-share],#sloc');if(!b)return;
-  busy(b,async()=>{let text;
-    if(b.id==='sloc'){text=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok('أحتاج مساعدة. موقعي: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),()=>no(new Error('تعذّر تحديد الموقع. تحقق من إذن الموقع.'))):no(new Error('الموقع غير مدعوم في هذا المتصفح')))}
-    else{const c=await sb.rpc('trip_driver_contact',{p_trip:b.dataset.share});if(c.error)return err(c.error);const d=c.data;if(!d)return toast('غير متاح.');
-      text='رحلتي مع taxibook dz\nالرحلة: '+b.dataset.info+'\nالسائق: '+d.name+'\nالسيارة: '+d.car+' · لوحة '+d.plate+'\nهاتف السائق: '+d.phone}
-    if(navigator.share){try{await navigator.share({text})}catch(x){}return}
-    window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')})});
+create table bookings (
+  id uuid primary key default gen_random_uuid(),
+  trip_id uuid not null references trips,
+  passenger_id uuid not null references profiles,
+  seats int not null check (seats between 1 and 8),
+  drop_off text not null,
+  driver_price int not null,
+  commission_per_seat int not null,
+  unit_price int generated always as (driver_price + commission_per_seat) stored,
+  total_price int generated always as (seats * (driver_price + commission_per_seat)) stored,
+  commission_total int generated always as (seats * commission_per_seat) stored,
+  driver_total int generated always as (seats * driver_price) stored,
+  status text not null default 'pending' check (status in ('pending','paid','used','refund_due','refunded')),
+  gateway_ref text unique,
+  ticket_code text unique not null default ('TB-' || upper(encode(extensions.gen_random_bytes(5), 'hex'))),
+  paid_at timestamptz,
+  used_at timestamptz,
+  payout_id uuid references payouts,
+  created_at timestamptz not null default now()
+);
+create index bookings_trip_idx on bookings (trip_id);
+create index bookings_passenger_idx on bookings (passenger_id);
 
-function EXTRA(){return GENDER()+EXTRA0()}
-function GENDER(){return P.role==='admin'?'':'<h3>بيانات إضافية</h3><div class="card"><label>الجنس (يُستعمل للرحلات النسائية فقط)</label><select id="gsel"><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select><div class="note">يُحدَّد مرة واحدة، ولتعديله تواصل مع الإدارة.</div><button class="btn ghost" id="gs">حفظ</button></div>'}
-function EXTRA0(){
-  if(P.role==='driver'&&DRV){const w=d=>d&&(new Date(d)-Date.now())/864e5<30;
-    return `<h3>وثائقي</h3><div class="card"><label>تاريخ انتهاء الرخصة</label><input id="dxl" type="date" value="${DRV.license_expiry||''}"><label>تاريخ انتهاء التأمين</label><input id="dxi" type="date" value="${DRV.insurance_expiry||''}">${w(DRV.license_expiry)||w(DRV.insurance_expiry)?'<div class="res bad">إحدى وثائقك تنتهي قريباً أو انتهت، جدّدها.</div>':''}<button class="btn" id="dxs">حفظ</button></div>`}
-  return P.role==='admin'?'':'<div class="card" id="myrt"></div>'}
-async function acctExtras(){
-  if($('#gsel')){$('#gsel').value=P.gender||'';if(P.gender){$('#gsel').disabled=true;$('#gs').style.display='none'}
-    $('#gs').onclick=e=>busy(e.target,async()=>{const g=$('#gsel').value;if(!g)return toast('اختر الجنس.');const {error}=await sb.rpc('set_my_gender',{p_gender:g});if(error)return err(error);toast('تم الحفظ');await load();vAcct()})}
-  if($('#dxs'))$('#dxs').onclick=e=>busy(e.target,async()=>{const {error}=await sb.rpc('set_my_doc_expiry',{p_license:$('#dxl').value||null,p_insurance:$('#dxi').value||null});if(error)return err(error);toast('تم الحفظ');await load();vAcct()});
-  const el=$('#myrt');if(el){const r=await sb.from('passenger_reviews').select('rating').eq('passenger_id',U.id),L=r.data||[];
-    el.innerHTML=L.length?`<b>تقييمك كراكب</b><div class="row"><span>${L.length} تقييم</span><b class="price">⭐ ${(L.reduce((a,x)=>a+x.rating,0)/L.length).toFixed(1)}</b></div>`:'<b>تقييمك كراكب</b><div class="note">لا تقييمات بعد.</div>'}}
-async function adminExtras(){
-  const ex=await sb.rpc('admin_expiring_docs',{p_days:30}),us=await sb.from('profiles').select('id,full_name,phone,role,is_banned').order('created_at',{ascending:false}).limit(100),E=ex.data||[],L=us.data||[];
-  $('#v').insertAdjacentHTML('beforeend',`<h3>وثائق تنتهي خلال 30 يوماً</h3>${E.length?E.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag bad">${esc(x.status)}</span></div><div class="note">رخصة: ${esc(x.license_expiry||'—')} · تأمين: ${esc(x.insurance_expiry||'—')}</div></div>`).join('')+'<button class="btn sm" id="rem">تذكير الجميع</button>':'<p class="sub">لا وثائق قريبة الانتهاء.</p>'}<h3>المستخدمون</h3><input id="us" placeholder="ابحث بالاسم أو الهاتف"><div id="ul"></div>`);
-  const draw=()=>{const q=$('#us').value.trim(),R={passenger:'راكب',driver:'سائق',admin:'مدير'};
-    $('#ul').innerHTML=L.filter(u=>!q||(u.full_name||'').includes(q)||(u.phone||'').includes(q)).slice(0,30).map(u=>`<div class="card"><div class="row"><b>${esc(u.full_name)}</b><span class="tag ${u.is_banned?'bad':''}">${u.is_banned?'موقوف':R[u.role]}</span></div><div class="note" dir="ltr">${esc(u.phone||'')}</div>${u.role!=='admin'?`<button class="btn ${u.is_banned?'':'ghost'} sm" data-ban="${u.id}">${u.is_banned?'رفع الإيقاف':'إيقاف الحساب'}</button>`:''}</div>`).join('')};
-  draw();$('#us').oninput=draw;
-  $('#ul').addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(!b)return;busy(b,async()=>{const u=L.find(x=>x.id===b.dataset.ban),to=!u.is_banned;
-    const why=to?(prompt('سبب الإيقاف؟','مخالفة الشروط')||null):null;if(to&&!confirm('إيقاف حساب '+u.full_name+'؟'))return;
-    const {error}=await sb.rpc('admin_set_ban',{p_user:u.id,p_banned:to,p_reason:why});if(error)return err(error);u.is_banned=to;draw();toast(to?'تم الإيقاف':'رُفع الإيقاف')})});
-  if($('#rem'))$('#rem').onclick=e=>busy(e.target,async()=>{const {data,error}=await sb.rpc('admin_remind_expiring',{p_days:30});if(error)return err(error);toast('أُرسل تذكير إلى '+data+' سائق')})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;
-  busy(b,async()=>{const sel=b.previousElementSibling;const {error}=await sb.rpc('rate_passenger',{p_booking:b.dataset.rp,p_rating:+sel.value,p_note:null});if(error)return err(error);toast('تم تقييم الراكب');const t=b.closest('.card').querySelector('[data-p]');if(t)t.click()})});
+create table ratings (
+  id uuid primary key default gen_random_uuid(),
+  booking_id uuid not null references bookings,
+  trip_id uuid not null references trips,
+  direction text not null check (direction in ('p2d','d2p')),
+  from_user uuid not null references profiles,
+  to_user uuid not null references profiles,
+  stars int not null check (stars between 1 and 5),
+  note text,
+  created_at timestamptz not null default now(),
+  unique (booking_id, direction)
+);
 
-/* ---------- المحادثة ---------- */
-const LIVE={trip:null,watch:null,last:0};
-function stopLive(){if(LIVE.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(LIVE.watch);LIVE.watch=null;LIVE.trip=null}
-function startLive(trip){if(!navigator.geolocation)return toast('الموقع غير مدعوم.');
-  LIVE.trip=trip;LIVE.last=0;
-  LIVE.watch=navigator.geolocation.watchPosition(async p=>{const n=Date.now();if(n-LIVE.last<15000)return;LIVE.last=n;
-    const r=await sb.rpc('share_location',{p_trip:trip,p_lat:p.coords.latitude,p_lng:p.coords.longitude});if(r.error){stopLive();toast('توقفت المشاركة (الرحلة لم تعد جارية).')}},
-    ()=>toast('تعذّر قراءة الموقع. تحقق من إذن الموقع.'),{enableHighAccuracy:true});
-  toast('بدأت مشاركة موقعك. أبقِ التطبيق مفتوحاً والشاشة تعمل.')}
-function vChat(trip,title){let timer,last='';
-  V(`<h2>💬 ${esc(title)}</h2><p class="sub">محادثة خاصة بين سائق الرحلة وركابها المحجوزين.</p><div class="card" id="chat" style="height:340px;overflow:auto"></div><div class="row"><input id="cm" placeholder="اكتب رسالة…" maxlength="500"><button class="btn sm" id="cs2">إرسال</button></div><button class="btn ghost" id="bk">رجوع</button>`);
-  const load=async()=>{const el=$('#chat');if(!el){clearInterval(timer);return}const {data,error}=await sb.rpc('trip_messages',{p_trip:trip});if(error)return;
-    const h=data.map(m=>`<div style="margin:6px 0;text-align:${m.mine?'start':'end'}"><span class="tag ${m.mine?'ok':''}" style="white-space:normal;display:inline-block;max-width:85%">${esc(m.name)}: ${esc(m.body)}</span></div>`).join('')||'<p class="sub">لا رسائل بعد.</p>';
-    if(h!==last){last=h;el.innerHTML=h;el.scrollTop=el.scrollHeight}};
-  load();timer=setInterval(load,3000);
-  const send=()=>busy($('#cs2'),async()=>{const t=$('#cm').value.trim();if(!t)return;$('#cm').value='';const {error}=await sb.rpc('send_message',{p_trip:trip,p_body:t});if(error)return err(error);load()});
-  $('#cs2').onclick=send;$('#cm').onkeydown=e=>{if(e.key==='Enter')send()};
-  $('#bk').onclick=()=>{clearInterval(timer);show()}}
-/* ---------- الخريطة ---------- */
-function mapView(title,o){let map,mk,timer;
-  V(`<h2>${esc(title)}</h2><div id="mp" style="height:340px;border-radius:12px;border:1px solid var(--line)"></div><div id="mi" class="note" style="margin-top:8px"></div>${o.pick?'<label>وصف المكان</label><input id="mt" placeholder="مثال: أمام محطة الحافلات"><button class="btn ghost" id="mloc">📍 استعمل موقعي الحالي</button><button class="btn" id="msv">حفظ نقطة التجمع</button>':''}<a class="btn ghost" id="mgo" target="_blank" rel="noopener" style="display:none">فتح في تطبيق الخرائط</a><button class="btn ghost" id="bk">رجوع</button>`);
-  $('#bk').onclick=()=>{clearInterval(timer);show()};
-  if(typeof L==='undefined'){$('#mi').textContent='تعذّر تحميل الخريطة. تحقق من الاتصال.';return}
-  map=L.map('mp').setView(o.center||[28.0,2.6],o.center?15:5);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  const put=(lat,lng)=>{if(mk)mk.setLatLng([lat,lng]);else mk=L.circleMarker([lat,lng],{radius:10,color:'#0E5A3A',fillColor:'#F4B400',fillOpacity:.9}).addTo(map);$('#mgo').style.display='block';$('#mgo').href='https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng};
-  if(o.marker)put(o.marker[0],o.marker[1]);
-  if(o.pick){map.on('click',e=>{o.cur=[e.latlng.lat,e.latlng.lng];put(o.cur[0],o.cur[1])});
-    $('#mloc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{o.cur=[p.coords.latitude,p.coords.longitude];put(o.cur[0],o.cur[1]);map.setView(o.cur,16)},()=>toast('تعذّر تحديد الموقع.')):toast('الموقع غير مدعوم.');
-    $('#msv').onclick=e=>busy(e.target,async()=>{if(!o.cur)return toast('اضغط على الخريطة لاختيار المكان.');await o.save(o.cur[0],o.cur[1],$('#mt').value.trim()||null)})}
-  if(o.poll){const tick=async()=>{if(!$('#mp')){clearInterval(timer);return}const r=await o.poll();if(r&&r.lat!=null){put(r.lat,r.lng);map.setView([r.lat,r.lng],15);$('#mi').textContent=r.info||''}else $('#mi').textContent='لم يبدأ السائق مشاركة موقعه بعد.'};tick();timer=setInterval(tick,10000)}
-  setTimeout(()=>map.invalidateSize(),250)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-chat],[data-map],[data-track],[data-mp],[data-live]');if(!b)return;
-  if(b.dataset.chat)return vChat(b.dataset.chat,b.dataset.title||'الرحلة');
-  busy(b,async()=>{
-    if(b.dataset.map){const r=await sb.rpc('trip_meeting_coords',{p_trip:b.dataset.map});if(r.error)return err(r.error);const d=r.data;if(!d||d.lat==null)return toast('لم يحدد السائق نقطة التجمع على الخريطة بعد.');mapView('نقطة التجمع'+(d.point?': '+d.point:''),{center:[d.lat,d.lng],marker:[d.lat,d.lng]})}
-    else if(b.dataset.track){const t=b.dataset.track;mapView('تتبع الرحلة',{poll:async()=>{const r=await sb.rpc('get_trip_location',{p_trip:t});const d=r.data;return d?{lat:d.lat,lng:d.lng,info:'آخر تحديث: '+fmt(d.updated_at)}:null}})}
-    else if(b.dataset.mp){const t=b.dataset.mp,r=await sb.rpc('trip_meeting_coords',{p_trip:t}),d=r.data||{},has=d.lat!=null;
-      mapView('تحديد نقطة التجمع',{pick:true,center:has?[d.lat,d.lng]:null,marker:has?[d.lat,d.lng]:null,cur:has?[d.lat,d.lng]:null,save:async(lat,lng,pt)=>{const x=await sb.rpc('set_meeting_point',{p_trip:t,p_point:pt,p_lat:lat,p_lng:lng});if(x.error)return err(x.error);toast('تم حفظ نقطة التجمع');show()}})}
-    else{if(LIVE.trip===b.dataset.live){stopLive();b.textContent='📡 مشاركة موقعي المباشر';toast('أُوقفت المشاركة.')}else{stopLive();startLive(b.dataset.live);b.textContent='⏹ إيقاف مشاركة الموقع'}}})});
+create table messages (
+  id uuid primary key default gen_random_uuid(),
+  trip_id uuid not null references trips on delete cascade,
+  sender_id uuid not null references profiles,
+  body text not null check (length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index messages_trip_idx on messages (trip_id, created_at);
 
-sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')boot()});
-boot();
-</script>
-</body>
-</html>
+create table notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references profiles on delete cascade,
+  title text not null,
+  body text,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index notifications_user_idx on notifications (user_id, created_at desc);
+
+create table cases (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references profiles,
+  kind text not null check (kind in ('complaint','suggestion')),
+  category text not null,
+  trip_id uuid references trips,
+  body text,
+  status text not null default 'new' check (status in ('new','in_review','resolved')),
+  admin_reply text,
+  created_at timestamptz not null default now()
+);
+
+create table transfers (
+  id uuid primary key default gen_random_uuid(),
+  trip_id uuid not null references trips,
+  from_driver uuid not null references drivers,
+  to_driver uuid references drivers,
+  token_hash text not null,
+  expires_at timestamptz not null,
+  after_departure boolean not null default false,
+  status text not null default 'pending'
+    check (status in ('pending','accepted','awaiting_admin','rejected','expired')),
+  reason text,
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
+
+create table audit_log (
+  id bigint generated always as identity primary key,
+  admin_id uuid,
+  action text not null,
+  target text,
+  details jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- بيانات السائق العامة فقط (بدون الهوية أو CCP أو اللوحة)
+create view driver_public as
+select d.id, p.full_name, d.car_model, d.car_color, d.seats,
+       coalesce(round(avg(r.stars), 1), 0) as rating_avg, count(r.id) as rating_count
+from drivers d
+join profiles p on p.id = d.id
+left join ratings r on r.to_user = d.id and r.direction = 'p2d'
+where d.status = 'approved'
+group by d.id, p.full_name, d.car_model, d.car_color, d.seats;
+revoke all on driver_public from anon, authenticated;
+
+-- ================= 2) دوال مساعدة داخلية =================
+create function is_admin() returns boolean
+language sql stable security definer set search_path=public as $$
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin') $$;
+
+create function is_trip_driver(p_trip uuid) returns boolean
+language sql stable security definer set search_path=public as $$
+  select exists (select 1 from trips where id = p_trip and driver_id = auth.uid()) $$;
+
+create function is_trip_party(p_trip uuid) returns boolean
+language sql stable security definer set search_path=public as $$
+  select auth.uid() is not null and (
+    exists (select 1 from trips where id = p_trip and driver_id = auth.uid())
+    or exists (select 1 from bookings where trip_id = p_trip and passenger_id = auth.uid()
+               and status in ('paid','used'))) $$;
+
+create function can_see_trip(p_trip uuid) returns boolean
+language sql stable security definer set search_path=public as $$
+  select auth.uid() is not null and (
+    exists (select 1 from trips t where t.id = p_trip and (t.driver_id = auth.uid() or t.status in ('open','full')))
+    or exists (select 1 from bookings where trip_id = p_trip and passenger_id = auth.uid()
+               and status in ('paid','used','refund_due','refunded'))
+    or is_admin()) $$;
+
+create function notify(p_user uuid, p_title text, p_body text) returns void
+language sql security definer set search_path=public as $$
+  insert into notifications (user_id, title, body) values (p_user, p_title, p_body) $$;
+
+create function handle_new_user() returns trigger
+language plpgsql security definer set search_path=public as $$
+begin
+  insert into profiles (id, full_name, phone)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data->>'full_name', ''), 'مستخدم'),
+          nullif(coalesce(new.phone, new.raw_user_meta_data->>'phone'), ''));
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create function trips_guard() returns trigger
+language plpgsql security definer set search_path=public as $$
+declare d drivers;
+begin
+  select * into d from drivers where id = new.driver_id;
+  if not found or d.status <> 'approved' then raise exception 'driver not approved'; end if;
+  if new.seats_total > d.seats then raise exception 'seats exceed vehicle capacity'; end if;
+  if new.women_only and not exists (select 1 from profiles where id = new.driver_id and gender = 'female')
+    then raise exception 'women only requires a female driver'; end if;
+  new.seats_left := new.seats_total;
+  new.status := 'open';
+  new.completed_at := null; new.live_lat := null; new.live_lng := null; new.live_at := null;
+  return new;
+end $$;
+create trigger trips_guard before insert on trips for each row execute function public.trips_guard();
+
+create function trip_card(t trips) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select jsonb_build_object(
+    'id', t.id, 'from', t.from_place, 'to', t.to_place, 'stops', to_jsonb(t.stops),
+    'departs_at', t.departs_at, 'meeting_point', t.meeting_point,
+    'seats_left', t.seats_left, 'seats_total', t.seats_total,
+    'price', t.price + (select value from settings where key = 'commission_per_seat'),
+    'women_only', t.women_only, 'luggage_ok', t.luggage_ok, 'notes', t.notes,
+    'driver', jsonb_build_object('name', dp.full_name, 'car', dp.car_model, 'color', dp.car_color,
+                                 'rating', dp.rating_avg, 'reviews', dp.rating_count))
+  from driver_public dp where dp.id = t.driver_id $$;
+
+-- ================= 3) الحساب والسائق =================
+create function set_my_gender(p_gender text) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if p_gender not in ('male','female') then raise exception 'invalid gender'; end if;
+  update profiles set gender = p_gender where id = auth.uid() and gender is null;
+  if not found then raise exception 'gender already set'; end if;
+end $$;
+
+create function apply_as_driver(p_id_number text, p_license text, p_model text, p_color text, p_plate text,
+  p_seats int, p_docs jsonb, p_ccp text, p_license_expiry date default null, p_insurance_expiry date default null)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  if p_seats not between 1 and 8 then raise exception 'seats must be 1-8'; end if;
+  if length(regexp_replace(coalesce(p_ccp, ''), '\D', '', 'g')) < 8 then raise exception 'invalid ccp'; end if;
+  insert into drivers (id, id_number, license_number, car_model, car_color, plate, seats, docs, ccp, license_expiry, insurance_expiry)
+  values (auth.uid(), p_id_number, p_license, p_model, p_color, p_plate, p_seats, coalesce(p_docs, '{}'::jsonb),
+          p_ccp, p_license_expiry, p_insurance_expiry)
+  on conflict (id) do update set id_number = excluded.id_number, license_number = excluded.license_number,
+    car_model = excluded.car_model, car_color = excluded.car_color, plate = excluded.plate, seats = excluded.seats,
+    docs = excluded.docs, ccp = excluded.ccp, license_expiry = excluded.license_expiry,
+    insurance_expiry = excluded.insurance_expiry, status = 'pending', reject_reason = null
+  where drivers.status in ('pending','rejected');
+  insert into notifications (user_id, title, body)
+  select id, 'طلب سائق جديد', 'يوجد طلب تسجيل سائق ينتظر المراجعة.' from profiles where role = 'admin';
+end $$;
+
+create function set_available(p_on boolean) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  update drivers set is_available = p_on where id = auth.uid() and status = 'approved';
+  if not found then raise exception 'driver not approved'; end if;
+end $$;
+
+create function set_my_expiry(p_license date, p_insurance date) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  update drivers set license_expiry = p_license, insurance_expiry = p_insurance where id = auth.uid();
+  if not found then raise exception 'driver not approved'; end if;
+end $$;
+
+-- ================= 4) الرحلات والطلبات =================
+create function search_trips(p_from text, p_to text, p_date date) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select coalesce(jsonb_agg(trip_card(t) order by t.departs_at), '[]'::jsonb)
+  from trips t
+  where auth.uid() is not null and t.status = 'open' and t.seats_left > 0 and t.departs_at > now()
+    and t.from_place = trim(p_from)
+    and (t.to_place = trim(p_to) or trim(p_to) = any (t.stops))
+    and (t.departs_at at time zone 'Africa/Algiers')::date = p_date
+    and (not t.women_only or exists (select 1 from profiles where id = auth.uid() and gender = 'female'))
+    and exists (select 1 from driver_public dp where dp.id = t.driver_id) $$;
+
+create function get_trip(p_trip uuid) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select trip_card(t) from trips t
+  where t.id = p_trip and auth.uid() is not null and t.status = 'open'
+    and (not t.women_only or exists (select 1 from profiles where id = auth.uid() and gender = 'female'))
+    and exists (select 1 from driver_public dp where dp.id = t.driver_id) $$;
+
+create function create_request(p_from text, p_to text, p_date date, p_seats int) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare r requests; n int;
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  if trim(p_from) = trim(p_to) or length(trim(p_to)) < 2 then raise exception 'invalid route'; end if;
+  if p_date < (now() at time zone 'Africa/Algiers')::date then raise exception 'invalid time'; end if;
+  if p_seats not between 1 and 8 then raise exception 'invalid seats'; end if;
+  select * into r from requests where passenger_id = auth.uid() and from_place = trim(p_from)
+    and to_place = trim(p_to) and travel_date = p_date and status = 'open';
+  if found then return jsonb_build_object('request', r.id, 'drivers', 0, 'existing', true); end if;
+  insert into requests (passenger_id, from_place, to_place, travel_date, seats)
+  values (auth.uid(), trim(p_from), trim(p_to), p_date, p_seats) returning * into r;
+  insert into notifications (user_id, title, body)
+  select id, 'شخص يبحث عن رحلة', trim(p_from) || ' ← ' || trim(p_to) || ' · ' || p_date::text || ' · ' || p_seats || ' مقعد'
+  from drivers where is_available and status = 'approved';
+  get diagnostics n = row_count;
+  return jsonb_build_object('request', r.id, 'drivers', n, 'existing', false);
+end $$;
+
+create function cancel_request(p_id uuid) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  update requests set status = 'cancelled' where id = p_id and passenger_id = auth.uid() and status = 'open';
+  if not found then raise exception 'not found'; end if;
+end $$;
+
+create function driver_open_requests() returns jsonb
+language sql stable security definer set search_path=public as $$
+  select coalesce(jsonb_agg(x order by x->>'date', x->>'from'), '[]'::jsonb) from (
+    select jsonb_build_object('from', r.from_place, 'to', r.to_place, 'date', r.travel_date,
+           'people', count(*), 'seats', sum(r.seats),
+           'names', jsonb_agg(split_part(p.full_name, ' ', 1) order by r.created_at)) as x
+    from requests r join profiles p on p.id = r.passenger_id
+    where r.status = 'open' and r.travel_date >= (now() at time zone 'Africa/Algiers')::date
+      and exists (select 1 from drivers d where d.id = auth.uid() and d.status = 'approved')
+    group by r.from_place, r.to_place, r.travel_date) q $$;
+
+create function accept_requests(p_from text, p_to text, p_date date, p_time text, p_price int,
+  p_meeting text, p_stops text[]) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare d drivers; t trips; r record; used int := 0; ids uuid[] := '{}'; dep timestamptz;
+begin
+  select * into d from drivers where id = auth.uid() and status = 'approved';
+  if not found then raise exception 'driver not approved'; end if;
+  dep := (p_date::text || ' ' || p_time)::timestamp at time zone 'Africa/Algiers';
+  if dep < now() then raise exception 'invalid time'; end if;
+  for r in select id, seats from requests
+           where status = 'open' and from_place = p_from and to_place = p_to and travel_date = p_date
+           order by created_at for update skip locked loop
+    if used + r.seats <= d.seats then used := used + r.seats; ids := ids || r.id; end if;
+  end loop;
+  if used = 0 then raise exception 'no requests'; end if;
+  insert into trips (driver_id, from_place, to_place, stops, meeting_point, departs_at, seats_total, seats_left, price)
+  values (d.id, p_from, p_to, coalesce(p_stops, '{}'), nullif(trim(p_meeting), ''), dep, d.seats, d.seats, p_price)
+  returning * into t;
+  update requests set status = 'matched', trip_id = t.id where id = any (ids);
+  insert into notifications (user_id, title, body)
+  select passenger_id, 'قبل سائق رحلتك', 'ادفع الآن لتثبيت مقعدك: ' || p_from || ' ← ' || p_to
+  from requests where id = any (ids);
+  return jsonb_build_object('trip', t.id, 'people', array_length(ids, 1), 'seats', used);
+end $$;
+
+create function publish_trip(p_from text, p_to text, p_departs timestamptz, p_seats int, p_price int,
+  p_meeting text, p_stops text[], p_women_only boolean, p_luggage_ok boolean, p_notes text) returns uuid
+language plpgsql security definer set search_path=public as $$
+declare t trips;
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  if p_departs < now() then raise exception 'invalid time'; end if;
+  insert into trips (driver_id, from_place, to_place, stops, meeting_point, departs_at, seats_total, seats_left,
+                     price, women_only, luggage_ok, notes)
+  values (auth.uid(), trim(p_from), trim(p_to), coalesce(p_stops, '{}'), nullif(trim(p_meeting), ''), p_departs,
+          p_seats, p_seats, p_price, coalesce(p_women_only, false), coalesce(p_luggage_ok, true), nullif(trim(p_notes), ''))
+  returning * into t;
+  return t.id;
+end $$;
+
+create function set_meeting_point(p_trip uuid, p_point text, p_lat double precision, p_lng double precision) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if p_lat not between -90 and 90 or p_lng not between -180 and 180 then raise exception 'invalid coordinates'; end if;
+  update trips set meeting_point = coalesce(nullif(trim(p_point), ''), meeting_point), meeting_lat = p_lat, meeting_lng = p_lng
+  where id = p_trip and driver_id = auth.uid() and status in ('open','full');
+  if not found then raise exception 'forbidden'; end if;
+end $$;
+
+create function trip_meeting(p_trip uuid) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select jsonb_build_object('lat', t.meeting_lat, 'lng', t.meeting_lng, 'point', t.meeting_point)
+  from trips t where t.id = p_trip and auth.uid() is not null and t.status in ('open','full','departed') $$;
+
+create function set_trip_status(p_trip uuid, p_status text) returns void
+language plpgsql security definer set search_path=public as $$
+declare t trips;
+begin
+  select * into t from trips where id = p_trip for update;
+  if not found or (t.driver_id <> auth.uid() and not is_admin()) then raise exception 'forbidden'; end if;
+  if p_status not in ('departed','completed','cancelled') then raise exception 'invalid status'; end if;
+  if t.status in ('completed','cancelled') then raise exception 'trip closed'; end if;
+  if p_status = 'departed' and t.status not in ('open','full') then raise exception 'invalid transition'; end if;
+  if p_status = 'completed' and t.status <> 'departed' then raise exception 'must depart first'; end if;
+  update trips set status = p_status, completed_at = case when p_status = 'completed' then now() end where id = p_trip;
+  if p_status = 'cancelled' then
+    update bookings set status = 'refund_due' where trip_id = p_trip and status = 'paid';
+    insert into notifications (user_id, title, body)
+    select passenger_id, 'أُلغيت رحلتك', 'أُلغيت الرحلة وسيُسترجع مبلغك كاملاً.' from bookings
+    where trip_id = p_trip and status = 'refund_due';
+  else
+    insert into notifications (user_id, title, body)
+    select passenger_id, 'تغيّرت حالة رحلتك', 'حالة الرحلة الآن: ' || p_status from bookings
+    where trip_id = p_trip and status in ('paid','used');
+  end if;
+end $$;
+
+create function share_location(p_trip uuid, p_lat double precision, p_lng double precision) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if p_lat not between -90 and 90 or p_lng not between -180 and 180 then raise exception 'invalid coordinates'; end if;
+  update trips set live_lat = p_lat, live_lng = p_lng, live_at = now()
+  where id = p_trip and driver_id = auth.uid() and status = 'departed';
+  if not found then raise exception 'forbidden'; end if;
+end $$;
+
+create function trip_live(p_trip uuid) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select jsonb_build_object('lat', t.live_lat, 'lng', t.live_lng, 'updated_at', t.live_at)
+  from trips t where t.id = p_trip and t.status = 'departed' and t.live_lat is not null and is_trip_party(p_trip) $$;
+
+create function trip_passengers(p_trip uuid) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select coalesce(jsonb_agg(x), '[]'::jsonb) from (
+    select jsonb_build_object('name', p.full_name, 'phone', p.phone, 'seats', b.seats, 'drop_off', b.drop_off,
+           'status', b.status, 'booking_id', b.id,
+           'rating', (select round(avg(rt.stars), 1) from ratings rt where rt.to_user = b.passenger_id and rt.direction = 'd2p'),
+           'rated', exists (select 1 from ratings rt2 where rt2.booking_id = b.id and rt2.direction = 'd2p')) as x
+    from bookings b join profiles p on p.id = b.passenger_id join trips t on t.id = b.trip_id
+    where b.trip_id = p_trip and (t.driver_id = auth.uid() or is_admin()) and b.status in ('paid','used')
+    union all
+    select jsonb_build_object('name', split_part(p.full_name, ' ', 1), 'phone', null, 'seats', r.seats,
+           'drop_off', null, 'status', 'awaiting_payment', 'booking_id', null, 'rating', null, 'rated', false)
+    from requests r join profiles p on p.id = r.passenger_id join trips t on t.id = r.trip_id
+    where r.trip_id = p_trip and r.status = 'matched' and (t.driver_id = auth.uid() or is_admin())
+      and not exists (select 1 from bookings bb where bb.trip_id = p_trip and bb.passenger_id = r.passenger_id
+                      and bb.status in ('paid','used'))
+  ) q $$;
+
+create function trip_driver(p_trip uuid) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select jsonb_build_object('name', p.full_name, 'phone', p.phone,
+         'car', d.car_model || ' ' || coalesce(d.car_color, ''), 'plate', d.plate)
+  from trips t join profiles p on p.id = t.driver_id join drivers d on d.id = t.driver_id
+  where t.id = p_trip and auth.uid() is not null
+    and exists (select 1 from bookings b where b.trip_id = t.id and b.passenger_id = auth.uid()
+                and b.status in ('paid','used')) $$;
+
+-- ================= 5) الحجز والدفع والتذكرة =================
+create function start_checkout(p_trip uuid, p_seats int, p_drop text) returns bookings
+language plpgsql security definer set search_path=public as $$
+declare t trips; fee int; b bookings;
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  select * into t from trips where id = p_trip and status = 'open' and departs_at > now();
+  if not found then raise exception 'trip unavailable'; end if;
+  if t.women_only and not exists (select 1 from profiles where id = auth.uid() and gender = 'female')
+    then raise exception 'women only'; end if;
+  if p_seats < 1 or p_seats > t.seats_left then raise exception 'not enough seats'; end if;
+  if p_drop <> t.to_place and not (p_drop = any (t.stops)) then raise exception 'invalid drop-off'; end if;
+  select value into fee from settings where key = 'commission_per_seat';
+  insert into bookings (trip_id, passenger_id, seats, drop_off, driver_price, commission_per_seat)
+  values (t.id, auth.uid(), p_seats, p_drop, t.price, fee) returning * into b;
+  return b;
+end $$;
+
+-- يُستدعى من الخادم فقط بعد إشعار بوابة الدفع (service_role)
+create function confirm_payment(p_booking uuid, p_ref text, p_amount int) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare b bookings; t trips; pn profiles;
+begin
+  select * into b from bookings where id = p_booking for update;
+  if not found then raise exception 'booking not found'; end if;
+  if b.status = 'paid' then return jsonb_build_object('result', 'already_confirmed', 'ticket', b.ticket_code); end if;
+  if b.status <> 'pending' then raise exception 'booking closed'; end if;
+  if p_amount <> b.total_price then raise exception 'amount mismatch'; end if;
+  select * into t from trips where id = b.trip_id for update;
+  if t.status <> 'open' or t.seats_left < b.seats then
+    update bookings set status = 'refund_due', gateway_ref = p_ref, paid_at = now() where id = b.id;
+    perform notify(b.passenger_id, 'تعذّر الحجز', 'امتلأت الرحلة، وسيُسترجع مبلغك.');
+    return jsonb_build_object('result', 'needs_refund');
+  end if;
+  update trips set seats_left = seats_left - b.seats,
+    status = case when seats_left - b.seats = 0 then 'full' else status end where id = t.id;
+  update bookings set status = 'paid', gateway_ref = p_ref, paid_at = now() where id = b.id;
+  select * into pn from profiles where id = b.passenger_id;
+  perform notify(t.driver_id, 'حجز جديد',
+    pn.full_name || ' (' || coalesce(pn.phone, '—') || ') · ' || b.seats || ' مقعد · النزول في ' || b.drop_off);
+  perform notify(b.passenger_id, 'تم تأكيد حجزك', 'تذكرتك جاهزة: ' || b.ticket_code);
+  return jsonb_build_object('result', 'confirmed', 'ticket', b.ticket_code, 'booking', b.id);
+end $$;
+
+-- للتجربة فقط: دفع وهمي. احذفها قبل الإطلاق الحقيقي: drop function dev_confirm_payment(uuid);
+create function dev_confirm_payment(p_booking uuid) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare b bookings;
+begin
+  select * into b from bookings where id = p_booking and passenger_id = auth.uid();
+  if not found then raise exception 'not found'; end if;
+  return confirm_payment(b.id, 'TEST-' || b.id::text, b.total_price);
+end $$;
+
+create function my_bookings() returns jsonb
+language sql stable security definer set search_path=public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', b.id, 'trip_id', b.trip_id, 'ticket_code', b.ticket_code, 'seats', b.seats, 'drop_off', b.drop_off,
+    'status', b.status, 'total_price', b.total_price, 'from', t.from_place, 'to', t.to_place,
+    'departs_at', t.departs_at, 'trip_status', t.status,
+    'rated', exists (select 1 from ratings r where r.booking_id = b.id and r.direction = 'p2d'))
+    order by t.departs_at desc), '[]'::jsonb)
+  from bookings b join trips t on t.id = b.trip_id
+  where b.passenger_id = auth.uid() and b.status in ('paid','used','refund_due','refunded') $$;
+
+create function scan_ticket(p_code text) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare b bookings; t trips; n text;
+begin
+  select * into b from bookings where ticket_code = upper(trim(p_code)) for update;
+  if not found then return jsonb_build_object('result', 'invalid'); end if;
+  select * into t from trips where id = b.trip_id;
+  if t.driver_id <> auth.uid() and not is_admin() then raise exception 'not your trip'; end if;
+  select full_name into n from profiles where id = b.passenger_id;
+  if b.status = 'used' then
+    return jsonb_build_object('result', 'already_used', 'passenger', n, 'route', t.from_place || ' ← ' || t.to_place,
+      'drop_off', b.drop_off, 'departs', t.departs_at, 'seats', b.seats, 'used_at', b.used_at);
+  end if;
+  if b.status <> 'paid' then return jsonb_build_object('result', 'invalid'); end if;
+  update bookings set status = 'used', used_at = now() where id = b.id;
+  return jsonb_build_object('result', 'valid', 'passenger', n, 'route', t.from_place || ' ← ' || t.to_place,
+    'drop_off', b.drop_off, 'departs', t.departs_at, 'seats', b.seats);
+end $$;
+
+-- ================= 6) المحادثة والتقييم =================
+create function send_message(p_trip uuid, p_body text) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not is_trip_party(p_trip) then raise exception 'forbidden'; end if;
+  if length(trim(p_body)) not between 1 and 500 then raise exception 'invalid message'; end if;
+  if (select count(*) from messages where sender_id = auth.uid()
+      and created_at > now() - interval '10 seconds') >= 5 then raise exception 'slow down'; end if;
+  insert into messages (trip_id, sender_id, body) values (p_trip, auth.uid(), trim(p_body));
+end $$;
+
+create function trip_messages(p_trip uuid) returns jsonb
+language sql stable security definer set search_path=public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'mine', m.sender_id = auth.uid(),
+    'name', case when t.driver_id = m.sender_id then 'السائق' else split_part(p.full_name, ' ', 1) end,
+    'body', m.body, 'at', m.created_at) order by m.created_at), '[]'::jsonb)
+  from (select * from messages where trip_id = p_trip order by created_at desc limit 100) m
+  join profiles p on p.id = m.sender_id join trips t on t.id = m.trip_id
+  where is_trip_party(p_trip) $$;
+
+create function rate_booking(p_booking uuid, p_stars int, p_note text) returns void
+language plpgsql security definer set search_path=public as $$
+declare b bookings; t trips;
+begin
+  select * into b from bookings where id = p_booking and status = 'used';
+  if not found then raise exception 'cannot rate'; end if;
+  select * into t from trips where id = b.trip_id;
+  if b.passenger_id = auth.uid() then
+    insert into ratings (booking_id, trip_id, direction, from_user, to_user, stars, note)
+    values (b.id, t.id, 'p2d', auth.uid(), t.driver_id, p_stars, p_note);
+  elsif t.driver_id = auth.uid() then
+    insert into ratings (booking_id, trip_id, direction, from_user, to_user, stars, note)
+    values (b.id, t.id, 'd2p', auth.uid(), b.passenger_id, p_stars, p_note);
+  else
+    raise exception 'forbidden';
+  end if;
+end $$;
+
+-- ================= 7) تحويل الرحلة بين السائقين =================
+create function create_transfer(p_trip uuid) returns text
+language plpgsql security definer set search_path=public as $$
+declare t trips; tok text;
+begin
+  select * into t from trips where id = p_trip;
+  if not found or t.driver_id <> auth.uid() then raise exception 'forbidden'; end if;
+  if t.status not in ('open','full','departed') then raise exception 'trip closed'; end if;
+  update transfers set status = 'expired' where trip_id = p_trip and status = 'pending';
+  tok := upper(encode(extensions.gen_random_bytes(4), 'hex'));
+  insert into transfers (trip_id, from_driver, token_hash, expires_at, after_departure)
+  values (p_trip, auth.uid(), encode(extensions.digest(tok, 'sha256'), 'hex'), now() + interval '30 minutes', t.status = 'departed');
+  return tok;
+end $$;
+
+create function accept_transfer(p_token text) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare x transfers; t trips; d drivers; booked int;
+begin
+  select * into x from transfers
+  where token_hash = encode(extensions.digest(upper(trim(p_token)), 'sha256'), 'hex')
+    and status = 'pending' and expires_at > now() for update;
+  if not found then raise exception 'invalid or expired code'; end if;
+  select * into d from drivers where id = auth.uid() and status = 'approved';
+  if not found then raise exception 'driver not approved'; end if;
+  if x.from_driver = auth.uid() then raise exception 'same driver'; end if;
+  select * into t from trips where id = x.trip_id for update;
+  booked := t.seats_total - t.seats_left;
+  if d.seats < booked then raise exception 'vehicle too small'; end if;
+  update transfers set to_driver = auth.uid() where id = x.id;
+  if x.after_departure then
+    update transfers set status = 'awaiting_admin' where id = x.id;
+    insert into notifications (user_id, title, body)
+    select id, 'طلب تحويل رحلة', 'تحويل بعد الانطلاق يحتاج موافقتك.' from profiles where role = 'admin';
+    return jsonb_build_object('result', 'awaiting_admin');
+  end if;
+  update trips set driver_id = auth.uid(), seats_total = least(seats_total, d.seats),
+    seats_left = least(seats_total, d.seats) - booked where id = t.id;
+  update transfers set status = 'accepted', decided_at = now() where id = x.id;
+  insert into notifications (user_id, title, body)
+  select passenger_id, 'تغيّر سائق رحلتك', 'سينفّذ رحلتك سائق آخر، وتذكرتك كما هي.' from bookings
+  where trip_id = t.id and status in ('paid','used');
+  perform notify(x.from_driver, 'تم تحويل رحلتك', 'قبل السائق الآخر الرحلة.');
+  return jsonb_build_object('result', 'accepted');
+end $$;
+
+-- ================= 8) أدوات الإدارة =================
+create function admin_review_driver(p_driver uuid, p_approve boolean, p_reason text default null) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  update drivers set status = case when p_approve then 'approved' else 'rejected' end,
+    reject_reason = case when p_approve then null else p_reason end, reviewed_at = now()
+  where id = p_driver;
+  if not found then raise exception 'driver not found'; end if;
+  if p_approve then update profiles set role = 'driver' where id = p_driver and role = 'passenger'; end if;
+  perform notify(p_driver,
+    case when p_approve then 'تمت الموافقة على حسابك' else 'رُفض طلب تسجيلك' end,
+    case when p_approve then 'يمكنك الآن استقبال الطلبات ونشر الرحلات.' else coalesce(p_reason, 'وثائق غير كاملة.') end);
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'review_driver', p_driver::text, jsonb_build_object('approved', p_approve, 'reason', p_reason));
+end $$;
+
+create function admin_drivers() returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'name', p.full_name, 'phone', p.phone,
+      'status', d.status, 'id_number', d.id_number, 'license', d.license_number,
+      'car', d.car_model || ' ' || coalesce(d.car_color, ''), 'plate', d.plate, 'seats', d.seats,
+      'ccp', d.ccp, 'docs', d.docs, 'license_expiry', d.license_expiry, 'insurance_expiry', d.insurance_expiry,
+      'reject_reason', d.reject_reason) order by (d.status = 'pending') desc, d.created_at desc), '[]'::jsonb)
+    from drivers d join profiles p on p.id = d.id);
+end $$;
+
+create function admin_users(p_q text default null) returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', u.id, 'name', u.full_name, 'phone', u.phone,
+      'role', u.role, 'banned', u.is_banned) order by u.created_at desc), '[]'::jsonb)
+    from (select * from profiles
+          where coalesce(p_q, '') = '' or full_name ilike '%' || p_q || '%' or phone like '%' || p_q || '%'
+          order by created_at desc limit 50) u);
+end $$;
+
+create function admin_set_ban(p_user uuid, p_banned boolean, p_reason text default null) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  if p_user = auth.uid() then raise exception 'cannot ban yourself'; end if;
+  update profiles set is_banned = p_banned, ban_reason = case when p_banned then p_reason end where id = p_user;
+  update auth.users set banned_until = case when p_banned then now() + interval '100 years' else null end where id = p_user;
+  if p_banned then
+    update drivers set is_available = false,
+      status = case when status = 'approved' then 'suspended' else status end where id = p_user;
+    update requests set status = 'cancelled' where passenger_id = p_user and status = 'open';
+  else
+    update drivers set status = 'approved' where id = p_user and status = 'suspended';
+  end if;
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'set_ban', p_user::text, jsonb_build_object('banned', p_banned, 'reason', p_reason));
+end $$;
+
+create function admin_cases() returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'kind', c.kind, 'category', c.category,
+      'body', c.body, 'status', c.status, 'reply', c.admin_reply, 'author', p.full_name, 'phone', p.phone,
+      'at', c.created_at) order by (c.status = 'resolved'), c.created_at desc), '[]'::jsonb)
+    from cases c join profiles p on p.id = c.author_id);
+end $$;
+
+create function admin_reply_case(p_id uuid, p_status text, p_reply text) returns void
+language plpgsql security definer set search_path=public as $$
+declare c cases;
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  if p_status not in ('in_review','resolved') then raise exception 'invalid status'; end if;
+  update cases set status = p_status, admin_reply = p_reply where id = p_id returning * into c;
+  if not found then raise exception 'not found'; end if;
+  perform notify(c.author_id, 'ردّ الإدارة على طلبك', coalesce(p_reply, 'تمت معالجة طلبك.'));
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'reply_case', p_id::text, jsonb_build_object('status', p_status));
+end $$;
+
+create function admin_transfers() returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'from', t.from_place, 'to', t.to_place,
+      'departs_at', t.departs_at, 'from_driver', pf.full_name, 'to_driver', pt.full_name)
+      order by x.created_at desc), '[]'::jsonb)
+    from transfers x join trips t on t.id = x.trip_id
+    join profiles pf on pf.id = x.from_driver left join profiles pt on pt.id = x.to_driver
+    where x.status = 'awaiting_admin');
+end $$;
+
+create function admin_decide_transfer(p_id uuid, p_approve boolean, p_reason text) returns void
+language plpgsql security definer set search_path=public as $$
+declare x transfers; d drivers;
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  select * into x from transfers where id = p_id and status = 'awaiting_admin' for update;
+  if not found then raise exception 'not found'; end if;
+  if p_approve then
+    select * into d from drivers where id = x.to_driver;
+    update trips set driver_id = x.to_driver, seats_total = least(seats_total, d.seats),
+      seats_left = least(seats_total, d.seats) - (seats_total - seats_left) where id = x.trip_id;
+    insert into notifications (user_id, title, body)
+    select passenger_id, 'تغيّر سائق رحلتك', 'سينفّذ رحلتك سائق آخر، وتذكرتك كما هي.' from bookings
+    where trip_id = x.trip_id and status in ('paid','used');
+  end if;
+  update transfers set status = case when p_approve then 'accepted' else 'rejected' end,
+    reason = p_reason, decided_at = now() where id = p_id;
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'decide_transfer', p_id::text, jsonb_build_object('approved', p_approve, 'reason', p_reason));
+end $$;
+
+create function admin_stats(p_days int default 30) returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return jsonb_build_object(
+    'bookings', (select count(*) from bookings where status in ('paid','used') and paid_at > now() - make_interval(days => p_days)),
+    'seats', (select coalesce(sum(seats), 0) from bookings where status in ('paid','used') and paid_at > now() - make_interval(days => p_days)),
+    'commission', (select coalesce(sum(commission_total), 0) from bookings where status in ('paid','used') and paid_at > now() - make_interval(days => p_days)),
+    'driver_due', (select coalesce(sum(driver_total), 0) from bookings where status in ('paid','used') and paid_at > now() - make_interval(days => p_days)));
+end $$;
+
+create function admin_alerts() returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return jsonb_build_object(
+    'pending_drivers', (select count(*) from drivers where status = 'pending'),
+    'new_cases', (select count(*) from cases where status = 'new'),
+    'transfers', (select count(*) from transfers where status = 'awaiting_admin'),
+    'expiring', (select count(*) from drivers where status in ('approved','suspended')
+                 and (license_expiry <= current_date + 30 or insurance_expiry <= current_date + 30)));
+end $$;
+
+-- المستحقات: بعد انتهاء الرحلة + مدة التعليق، وبدون شكوى مفتوحة على الرحلة
+create function admin_dues() returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('driver', q.driver_id, 'name', q.full_name, 'ccp', q.ccp,
+      'amount', q.amount, 'n', q.n)), '[]'::jsonb)
+    from (select t.driver_id, p.full_name, d.ccp, sum(b.driver_total)::bigint as amount, count(*) as n
+          from bookings b join trips t on t.id = b.trip_id join profiles p on p.id = t.driver_id
+          join drivers d on d.id = t.driver_id
+          where b.status in ('paid','used') and b.payout_id is null and t.status = 'completed'
+            and t.completed_at <= now() - make_interval(hours => (select value from settings where key = 'payout_hold_hours'))
+            and not exists (select 1 from cases c where c.trip_id = t.id and c.kind = 'complaint' and c.status <> 'resolved')
+          group by t.driver_id, p.full_name, d.ccp) q);
+end $$;
+
+-- تسجيل أنك حوّلت المستحقات (لا يحوّل المال فعلياً)
+create function admin_pay_driver(p_driver uuid, p_note text default null) returns jsonb
+language plpgsql security definer set search_path=public as $$
+declare po payouts; amt bigint; ids uuid[];
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  select array_agg(b.id), coalesce(sum(b.driver_total), 0) into ids, amt
+  from bookings b join trips t on t.id = b.trip_id
+  where t.driver_id = p_driver and b.status in ('paid','used') and b.payout_id is null and t.status = 'completed'
+    and t.completed_at <= now() - make_interval(hours => (select value from settings where key = 'payout_hold_hours'))
+    and not exists (select 1 from cases c where c.trip_id = t.id and c.kind = 'complaint' and c.status <> 'resolved');
+  if ids is null then raise exception 'nothing due'; end if;
+  insert into payouts (driver_id, amount, note) values (p_driver, amt, p_note) returning * into po;
+  update bookings set payout_id = po.id where id = any (ids);
+  perform notify(p_driver, 'تم تسجيل تحويل مستحقاتك', amt || ' دج');
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'pay_driver', p_driver::text, jsonb_build_object('amount', amt));
+  return jsonb_build_object('payout', po.id, 'amount', amt);
+end $$;
+
+create function admin_set_setting(p_key text, p_value int) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  if p_key not in ('commission_per_seat','payout_hold_hours') then raise exception 'unknown setting'; end if;
+  update settings set value = p_value where key = p_key;
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'set_setting', p_key, jsonb_build_object('value', p_value));
+end $$;
+
+create function admin_broadcast(p_title text, p_body text) returns int
+language plpgsql security definer set search_path=public as $$
+declare n int;
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  insert into notifications (user_id, title, body) select id, p_title, p_body from profiles;
+  get diagnostics n = row_count;
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'broadcast', null, jsonb_build_object('title', p_title, 'count', n));
+  return n;
+end $$;
+
+create function admin_expiring_docs(p_days int default 30) returns jsonb
+language plpgsql stable security definer set search_path=public as $$
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('driver', d.id, 'name', p.full_name, 'phone', p.phone,
+      'license_expiry', d.license_expiry, 'insurance_expiry', d.insurance_expiry, 'status', d.status)
+      order by least(coalesce(d.license_expiry, date '9999-12-31'), coalesce(d.insurance_expiry, date '9999-12-31'))),
+      '[]'::jsonb)
+    from drivers d join profiles p on p.id = d.id
+    where d.status in ('approved','suspended')
+      and (d.license_expiry <= current_date + p_days or d.insurance_expiry <= current_date + p_days));
+end $$;
+
+create function admin_remind_expiring(p_days int default 30) returns int
+language plpgsql security definer set search_path=public as $$
+declare n int;
+begin
+  if not is_admin() then raise exception 'forbidden'; end if;
+  insert into notifications (user_id, title, body)
+  select d.id, 'تذكير بتجديد وثائقك',
+         'رخصتك: ' || coalesce(d.license_expiry::text, '—') || ' · تأمينك: ' || coalesce(d.insurance_expiry::text, '—')
+  from drivers d where d.status in ('approved','suspended')
+    and (d.license_expiry <= current_date + p_days or d.insurance_expiry <= current_date + p_days);
+  get diagnostics n = row_count;
+  insert into audit_log (admin_id, action, target, details)
+  values (auth.uid(), 'remind_expiring', null, jsonb_build_object('count', n));
+  return n;
+end $$;
+
+create function driver_earnings() returns jsonb
+language sql stable security definer set search_path=public as $$
+  select jsonb_build_object(
+    'total_paid', coalesce(sum(b.driver_total) filter (where b.payout_id is not null), 0),
+    'pending', coalesce(sum(b.driver_total) filter (where b.payout_id is null and b.status in ('paid','used')), 0),
+    'bookings', count(*) filter (where b.status in ('paid','used')),
+    'passengers', coalesce(sum(b.seats) filter (where b.status in ('paid','used')), 0))
+  from bookings b join trips t on t.id = b.trip_id
+  where auth.uid() is not null and t.driver_id = auth.uid() $$;
+
+-- ================= 9) الصلاحيات =================
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated;
+revoke execute on function notify(uuid, text, text), is_trip_party(uuid), trip_card(trips),
+  handle_new_user(), trips_guard(), confirm_payment(uuid, text, int) from authenticated;
+grant execute on function confirm_payment(uuid, text, int) to service_role;
+
+revoke all on all tables in schema public from anon;
+
+alter table settings enable row level security;
+alter table profiles enable row level security;
+alter table drivers enable row level security;
+alter table trips enable row level security;
+alter table requests enable row level security;
+alter table payouts enable row level security;
+alter table bookings enable row level security;
+alter table ratings enable row level security;
+alter table messages enable row level security;
+alter table notifications enable row level security;
+alter table cases enable row level security;
+alter table transfers enable row level security;
+alter table audit_log enable row level security;
+
+create policy settings_read on settings for select to authenticated using (true);
+
+create policy profiles_read on profiles for select to authenticated using (id = auth.uid() or is_admin());
+revoke update on profiles from authenticated;
+grant update (full_name) on profiles to authenticated;
+create policy profiles_upd on profiles for update to authenticated using (id = auth.uid());
+
+create policy drivers_read on drivers for select to authenticated using (id = auth.uid() or is_admin());
+
+create policy trips_read on trips for select to authenticated using (can_see_trip(id));
+
+create policy requests_read on requests for select to authenticated using (passenger_id = auth.uid() or is_admin());
+
+create policy bookings_read on bookings for select to authenticated using (
+  passenger_id = auth.uid() or is_admin() or is_trip_driver(trip_id));
+
+create policy payouts_read on payouts for select to authenticated using (driver_id = auth.uid() or is_admin());
+
+create policy ratings_read on ratings for select to authenticated using (
+  from_user = auth.uid() or to_user = auth.uid() or is_admin());
+
+create policy notifications_read on notifications for select to authenticated using (user_id = auth.uid());
+revoke update on notifications from authenticated;
+grant update (is_read) on notifications to authenticated;
+create policy notifications_upd on notifications for update to authenticated using (user_id = auth.uid());
+
+create policy cases_read on cases for select to authenticated using (author_id = auth.uid() or is_admin());
+create policy cases_add on cases for insert to authenticated with check (
+  author_id = auth.uid() and status = 'new' and admin_reply is null);
+
+create policy transfers_read on transfers for select to authenticated using (
+  from_driver = auth.uid() or to_driver = auth.uid() or is_admin());
+
+create policy audit_read on audit_log for select to authenticated using (is_admin());
+
+-- لا سياسات كتابة على الرحلات والحجوزات والرسائل: الدوال الآمنة وحدها تغيّرها.
+
+-- ================= 10) مخزن وثائق السائقين (خاص) =================
+insert into storage.buckets (id, name, public) values ('driver-docs', 'driver-docs', false)
+on conflict (id) do nothing;
+drop policy if exists docs_upload on storage.objects;
+drop policy if exists docs_read on storage.objects;
+create policy docs_upload on storage.objects for insert to authenticated
+  with check (bucket_id = 'driver-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy docs_read on storage.objects for select to authenticated
+  using (bucket_id = 'driver-docs' and ((storage.foldername(name))[1] = auth.uid()::text or is_admin()));
+
+notify pgrst, 'reload schema';
+
+-- بعد أن تسجّل حسابك في التطبيق، اجعل نفسك مديراً (بدّل الرقم برقمك كما سجّلته):
+-- update profiles set role = 'admin' where phone = '0550123456';
