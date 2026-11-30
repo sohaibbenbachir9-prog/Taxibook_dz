@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13296B">
+<title>taxibook dz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13296B;--navy2:#1D3B94;--ink:#27325E;--mute:#7A84A6;--bg:#F3F5FA;--field:#ECEFF7;--card:#fff;--line:#E1E6F1;--coral:#F96B6B;--mint:#22C39B;--blue:#4B8DF0;--ok:#1F9D6B;--bad:#D6453D;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.6}
+header.top{background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0)}
+.in{max-width:480px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:21px}.brand b{background:var(--coral);color:#fff;padding:0 8px;border-radius:7px;margin-inline-start:6px;font-size:14px}.brand small{font-size:10px;opacity:.6;font-weight:600}
+#who,#out{background:#ffffff24;color:#fff}
+.app{max-width:480px;margin:0 auto;padding:0 16px 120px}
+h2{font-size:21px;margin:14px 0 4px;color:var(--ink)}h3{font-size:16px;margin:20px 0 6px;color:var(--ink)}
+.sub,.note{color:var(--mute);font-size:13px;margin:0 0 10px}
+.card,.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.item{cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:18px;padding:16px;margin:14px 0}
+.hero h2{color:#fff;margin-top:0}.hero .sub{color:#ffffffcc}
+.ph{margin:0 -16px 14px;padding:4px 16px 18px;background:var(--navy);color:#fff;display:flex;gap:12px;align-items:center}
+.ph b{font-size:18px;display:block;line-height:1.3}.ph small{opacity:.75;font-size:13px}
+.bk{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:20px;cursor:pointer}
+.herobox{margin:0 -16px;height:210px;position:relative;overflow:hidden;background:linear-gradient(180deg,#F5A25D 0%,#E5667A 40%,#5B3F8F 72%,#13296B 100%)}
+.herobox svg{position:absolute;inset:0;width:100%;height:100%}
+.herobox h1{position:absolute;bottom:38px;inset-inline:16px;margin:0;color:#fff;font-size:26px;font-weight:800;text-shadow:0 2px 8px #0006}
+.sheet2{margin:-24px -16px 0;background:var(--card);border-radius:24px 24px 0 0;padding:16px 16px 8px;position:relative}
+.fld{display:flex;align-items:center;gap:12px;background:var(--field);border-radius:16px;padding:12px 14px;margin:8px 0;position:relative;cursor:pointer}
+.fld i{font-style:normal;font-size:20px;width:28px;text-align:center;color:var(--mute)}
+.fld small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.fld b{font-size:17px;color:var(--ink);font-weight:600}
+.fld input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.swapbar{display:flex;gap:8px;margin:-22px 0 -22px;position:relative;z-index:2;justify-content:flex-start;padding-inline-start:6px;pointer-events:none}
+.swapbar button{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px #1b2a6030;font-size:20px;color:var(--mute);cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pax{display:flex;align-items:center;gap:8px;color:var(--mute)}.pax button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:0;border-radius:14px;background:var(--field);color:var(--ink)}
+input[type=radio],input[type=checkbox]{width:auto;margin-inline-end:8px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:var(--coral);color:#fff;cursor:pointer;margin-top:12px}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.sm{width:auto;padding:7px 14px;font-size:14px;margin:6px 6px 0 0}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0}
+.tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--field);color:var(--ink)}
+.tag.ok{background:#1F9D6B22;color:var(--ok)}.tag.bad{background:#D6453D22;color:var(--bad)}
+.price{font-weight:800;color:var(--navy)}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.res{border-radius:14px;padding:12px;font-weight:600;margin-top:10px}
+.res.ok{background:#1F9D6B1f;color:var(--ok)}.res.bad{background:#D6453D1f;color:var(--bad)}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px}
+.qr{display:grid;place-items:center;background:#fff;border-radius:12px;padding:12px;margin:8px auto;width:fit-content}
+.code{font-weight:800;letter-spacing:1px;direction:ltr;text-align:center;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .btn{margin:0}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;cursor:pointer}
+.th{background:#EFF1F7;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.rate{color:var(--mute);font-size:14px;font-weight:600}.rate i{color:var(--mint);font-style:normal;font-size:20px}
+.tb{padding:14px 16px}.t1{font-size:25px;font-weight:800;color:var(--ink)}.t1 i{font-style:normal;font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.two small{display:block;color:var(--mute);font-size:12px}.two span{font-size:14px}
+.tf{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.seat{display:flex;align-items:center;gap:8px}.seat b{background:var(--navy2);color:#fff;border-radius:10px;min-width:44px;height:44px;display:grid;place-items:center;font-size:20px}.seat span{font-size:12px;color:var(--mute);line-height:1.3}
+.pr b{font-size:22px;color:var(--ink)}.pr i{font-style:normal;color:var(--navy)}.pr small{display:block;font-size:12px;color:var(--mute);text-align:end}
+.pill{background:var(--blue);color:#fff;border-radius:999px;font-size:12px;padding:2px 10px;font-weight:600;vertical-align:middle}
+.how{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.how i{color:var(--mint);font-style:normal;font-size:26px}.how b{color:var(--ink)}.how .note{margin:0}
+.opt{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:16px;padding:12px 4px;color:var(--ink);cursor:pointer}
+nav{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;max-width:120px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:8px 2px;cursor:pointer}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--navy);font-weight:800;box-shadow:inset 0 3px 0 var(--mint)}
+.sos{position:fixed;inset-inline-start:14px;bottom:calc(74px + env(safe-area-inset-bottom,0));width:48px;height:48px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:22px;box-shadow:0 2px 10px #0005;z-index:5}
+.sheet{position:fixed;inset:0;background:#0008;z-index:8;display:flex;align-items:flex-end}.sheet>div{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0))}
+.hide{display:none!important}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;display:none;max-width:90%}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><div class="brand">taxibook<b>dz</b> <small>v12</small></div><span><span class="tag" id="who"></span> <button class="tag hide" id="out" style="border:0;cursor:pointer;font:inherit;font-size:12px">خروج</button></span></div></header><div class="app"><main id="v"></main></div>
+<button class="sos hide" id="sos" aria-label="طوارئ">🆘</button>
+<nav id="nav"></nav><div id="sheet" class="sheet hide"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===================== 1) الإعداد والأدوات ===================== */
+const sb=supabase.createClient('https://coxfvgybxdatlmgrpdpr.supabase.co','sb_publishable_y4x1o0QH64FaddlSh8nM0w_7IL1gGbA');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d).toLocaleString('fr-FR',{timeZone:'Africa/Algiers',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const hhmm=d=>fmt(d).split(' ')[1];
+const tomorrow=()=>new Date(Date.now()+864e5).toISOString().slice(0,10);
+const WIL=['الجزائر','وهران','قسنطينة','عنابة','سطيف','البليدة','المدية','تيبازة','بومرداس','تيزي وزو','بجاية','البويرة','الجلفة','الشلف','تلمسان','سيدي بلعباس','غليزان','معسكر','مستغانم','باتنة','بسكرة','ورقلة','غرداية','الأغواط','تيارت','جيجل','سكيكدة','عين الدفلى','برج بوعريريج','المسيلة'];
+const WL='<datalist id="w">'+WIL.map(w=>`<option value="${w}">`).join('')+'</datalist>';
+const ERR={'women only requires':'الرحلة النسائية تتطلب سائقة. حدّدي جنسك في حسابي.','women only':'هذه الرحلة للنساء فقط.','banned':'حسابك موقوف. تواصل مع الإدارة.','no requests':'لم تعد هذه الطلبات متاحة.','invalid time':'اختر موعداً في المستقبل.','invalid route':'حدّد وجهة صحيحة.','driver not approved':'حساب السائق غير معتمد بعد.','seats exceed':'عدد المقاعد يتجاوز مقاعد مركبتك.','not enough seats':'لا توجد مقاعد كافية.','trip unavailable':'الرحلة غير متاحة.','invalid drop-off':'محطة النزول غير صحيحة.','invalid ccp':'رقم CCP غير صحيح.','forbidden':'غير مسموح لك بهذا الإجراء.','not your trip':'هذه التذكرة ليست لرحلتك.','duplicate key':'تم هذا الإجراء من قبل.','gender already set':'الجنس محدّد مسبقاً.','Invalid login':'الهاتف أو كلمة السر غير صحيحة.','already registered':'هذا الرقم مسجّل من قبل.','Email not confirmed':'يجب إيقاف تأكيد البريد في إعدادات Supabase.','slow down':'تمهّل قليلاً.'};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',3500)};
+const fail=e=>{const m=(e&&e.message)||String(e),k=Object.keys(ERR).find(k=>m.includes(k));toast(k?ERR[k]:m)};
+const rpc=async(n,a)=>{const r=await sb.rpc(n,a||{});if(r.error)throw r.error;return r.data};
+const run=async(el,f)=>{if(el)el.disabled=true;try{await f()}catch(e){fail(e)}finally{if(el)el.disabled=false}};
+const V=h=>{$('#v').innerHTML=h;scrollTo(0,0)};
+const PH=(t,s)=>`<div class="ph"><button class="bk" id="bk" aria-label="رجوع">→</button><div><b>${t}</b><small>${s||''}</small></div></div>`;
+const onBack=f=>{const b=$('#bk');if(b)b.onclick=f};
+
+/* ===================== 2) الدخول والأدوار والتنقل ===================== */
+let U=null,P=null,DRV=null,TAB='';
+const TABS={
+  passenger:[['home','الرئيسية','🔍'],['trips','رحلاتي','🎫'],['inbox','الرسائل','🔔'],['me','حسابي','👤']],
+  driver:[['dhome','الرئيسية','🚕'],['dtrips','رحلاتي','🧭'],['wallet','المحفظة','💰'],['me','حسابي','👤']],
+  admin:[['a1','الرئيسية','📋'],['a2','المستخدمون','👥'],['a3','المالية','💰'],['a4','الدعم','🎧']]};
+const SCREENS={home:()=>vHome(),trips:()=>vTrips(),inbox:()=>vInbox(),me:()=>vMe(),dhome:()=>soon(),dtrips:()=>soon(),wallet:()=>soon(),a1:()=>soon(),a2:()=>soon(),a3:()=>soon(),a4:()=>soon()};
+const soon=()=>V('<h2>قيد البناء</h2><p class="sub">هذه الواجهة تُضاف في المرحلة القادمة من التحديث.</p>');
+const mail=p=>p.replace(/\D/g,'')+'@taxibook.dz';
+function authView(reg){
+  V(`<div class="hero"><h2>${reg?'إنشاء حساب':'تسجيل الدخول'}</h2><p class="sub">أهلاً بك في taxibook dz</p></div><div class="card">${reg?'<label>الاسم الكامل</label><input id="n" autocomplete="name">':''}<label>رقم الهاتف</label><input id="p" inputmode="tel" dir="ltr" placeholder="0550123456"><label>كلمة السر (6 أحرف على الأقل)</label><input id="w2" type="password"><div class="err" id="e"></div><button class="btn" id="go">${reg?'إنشاء الحساب':'دخول'}</button></div><button class="btn ghost" id="sw">${reg?'لدي حساب':'إنشاء حساب جديد'}</button>`);
+  $('#sw').onclick=()=>authView(!reg);
+  $('#go').onclick=e=>run(e.target,async()=>{const ph=$('#p').value.replace(/\s/g,''),pw=$('#w2').value,E=$('#e');E.textContent='';
+    if(!/^0[567]\d{8}$/.test(ph))return E.textContent='رقم الهاتف غير صحيح (مثال: 0550123456).';
+    if(pw.length<6)return E.textContent='كلمة السر قصيرة.';
+    if(reg){const n=$('#n').value.trim();if(n.length<3)return E.textContent='أدخل اسمك الكامل.';
+      const {data,error}=await sb.auth.signUp({email:mail(ph),password:pw,options:{data:{full_name:n,phone:ph}}});
+      if(error)throw error;if(!data.session)return E.textContent='تم إنشاء الحساب لكن تأكيد البريد مفعّل في Supabase. أوقفه ثم سجّل الدخول.'}
+    else{const {error}=await sb.auth.signInWithPassword({email:mail(ph),password:pw});if(error)throw error}
+    await boot()})}
+async function boot(){
+  const {data}=await sb.auth.getSession();U=data.session&&data.session.user;
+  $('#nav').innerHTML='';$('#sos').classList.add('hide');$('#out').classList.add('hide');$('#who').textContent='';
+  if(!U){P=null;return authView()}
+  const a=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle(),b=await sb.from('drivers').select('*').eq('id',U.id).maybeSingle();P=a.data;DRV=b.data;
+  if(!P){V('<h2>تعذّر تحميل الحساب</h2><p class="sub">سجّل الخروج وأعد المحاولة. وإن تكرر فتأكد من تشغيل ملف taxibook-v3.sql.</p>');$('#out').classList.remove('hide');return}
+  if(P.is_banned){await sb.auth.signOut();U=null;P=null;authView();return toast(ERR.banned)}
+  if(!TABS[P.role].some(t=>t[0]===TAB))TAB=TABS[P.role][0][0];
+  $('#who').textContent=P.full_name;$('#out').classList.remove('hide');
+  $('#sos').classList.toggle('hide',P.role==='admin');
+  renderNav();show()}
+function renderNav(){$('#nav').innerHTML=TABS[P.role].map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}"><span>${t[2]}</span>${t[1]}</button>`).join('');
+  $$('#nav button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;renderNav();show()})}
+const show=()=>(SCREENS[TAB]||SCREENS.home)();
+$('#out').onclick=async()=>{await sb.auth.signOut();TAB='';boot()};
+$('#sos').onclick=()=>{const s=$('#sheet');s.classList.remove('hide');
+  s.innerHTML='<div><h2>🆘 طوارئ</h2><p class="note">اتصال سريع (تحقق من الأرقام الرسمية في منطقتك):</p><div class="grid"><a class="btn" href="tel:17">الشرطة 17</a><a class="btn" href="tel:1055">الدرك 1055</a><a class="btn" href="tel:14">الحماية المدنية 14</a><button class="btn ghost" id="sloc">📍 أرسل موقعي</button></div><button class="btn ghost" id="sx">إغلاق</button></div>';
+  $('#sx').onclick=()=>s.classList.add('hide');
+  $('#sloc').onclick=e=>run(e.target,async()=>{const t=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok('أحتاج مساعدة. موقعي: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),()=>no(new Error('تعذّر تحديد الموقع. تحقق من الإذن.'))):no(new Error('الموقع غير مدعوم')));
+    if(navigator.share){try{await navigator.share({text:t})}catch(x){}}else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')})};
+
+/* ===================== 3) الراكب: الرئيسية والبحث والنتائج ===================== */
+const addDays=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const dstr=v=>new Date(v+'T12:00:00').toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+const night=d=>{const h=+hhmm(d).split(':')[0];return h>=19||h<5};
+const RC=()=>{try{return JSON.parse(localStorage.getItem('tb_recent')||'[]')}catch(e){return[]}};
+const addRC=(f,t)=>{try{localStorage.setItem('tb_recent',JSON.stringify([{f,t}].concat(RC().filter(x=>!(x.f===f&&x.t===t))).slice(0,4)))}catch(e){}};
+const LAST={from:'الجزائر',to:'',date:tomorrow(),seats:1};
+let RES=[],SORT='time';
+function pick(title,cb){const s=$('#sheet');s.classList.remove('hide');
+  s.innerHTML=`<div><h2 style="margin-top:0">${title}</h2><input id="pq" placeholder="ابحث أو اكتب اسم المكان"><div id="pl" style="max-height:46vh;overflow:auto;margin-top:8px"></div><button class="btn ghost" id="px">إغلاق</button></div>`;
+  const draw=()=>{const q=$('#pq').value.trim();$('#pl').innerHTML=(q&&!WIL.includes(q)?`<button class="opt" data-v="${esc(q)}">استعمل «${esc(q)}»</button>`:'')+WIL.filter(w=>!q||w.includes(q)).map(w=>`<button class="opt" data-v="${esc(w)}">${esc(w)}</button>`).join('')};
+  draw();$('#pq').oninput=draw;$('#px').onclick=()=>s.classList.add('hide');
+  $('#pl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;s.classList.add('hide');cb(b.dataset.v)}}
+const HERO='<svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="290" cy="108" r="46" fill="#FFD28A" opacity=".9"/><path d="M0 150C60 120 110 135 170 125S300 100 400 130V210H0Z" fill="#2B2A5E" opacity=".85"/><path d="M0 178C80 152 150 172 230 152S340 138 400 162V210H0Z" fill="#13296B"/><path d="M120 210C150 182 210 176 250 152S330 142 380 152" stroke="#FFD28A" stroke-width="3" fill="none" stroke-dasharray="2 6"/><path d="M135 210C165 187 220 182 262 158S335 148 385 160" stroke="#F96B6B" stroke-width="3" fill="none" opacity=".85"/></svg>';
+function vHome(){
+  const F=(id,ic,lb,v,ph)=>`<div class="fld" id="${id}"><i>${ic}</i><div><small>${lb}</small><b>${esc(v||ph)}</b></div></div>`;
+  V(`<div class="herobox">${HERO}<h1>اختر وجهتك</h1></div><div class="sheet2"><div class="row"><span class="note" style="margin:0">رحلة ذهاب</span><span class="pax"><button id="pm">−</button><b id="pc">${LAST.seats}</b><button id="pp">+</button> 👤</span></div>${F('ff','◉','من',LAST.from,'اختر نقطة الانطلاق')}<div class="swapbar"><button id="sw" aria-label="عكس">⇅</button><button id="bell" aria-label="اطلب رحلة">🔔</button></div>${F('ft','📍','إلى (وجهة أو محطة في الطريق)',LAST.to,'اختر الوجهة')}<label class="fld"><i>📅</i><div><small>التاريخ</small><b id="dv">${dstr(LAST.date)}</b></div><input type="date" id="d" value="${LAST.date}" min="${addDays(0)}"></label><div class="chips"><button data-d="0">اليوم</button><button data-d="1">غداً</button><button data-d="2">بعد غد</button></div><button class="btn" id="go">بحث عن رحلة</button>${RC().length?`<div class="chips" style="margin-top:12px">${RC().map((x,i)=>`<button data-r="${i}">${esc(x.f)} ← ${esc(x.t)}</button>`).join('')}</div>`:''}<div id="nx"></div><h3>كيف يعمل؟</h3>${[['ابحث','اختر المسار والتاريخ لتجد الرحلات المتاحة، أو اضغط الجرس لتطلب رحلة جديدة.'],['اختر','قارن الرحلات: الوقت والسعر والمقاعد وتقييم السائق.'],['احجز وادفع','ثبّت مقعدك واستلم تذكرتك QR.']].map(s=>`<div class="how"><i>★</i><div><b>${s[0]}</b><p class="note">${s[1]}</p></div></div>`).join('')}</div>`);
+  const upd=()=>{$('#ff b').textContent=LAST.from||'اختر نقطة الانطلاق';$('#ft b').textContent=LAST.to||'اختر الوجهة';$('#dv').textContent=dstr(LAST.date);$('#pc').textContent=LAST.seats};
+  $('#ff').onclick=()=>pick('من أين؟',v=>{LAST.from=v;upd()});
+  $('#ft').onclick=()=>pick('إلى أين؟',v=>{LAST.to=v;upd()});
+  $('#sw').onclick=()=>{const a=LAST.from;LAST.from=LAST.to;LAST.to=a;upd()};
+  $('#d').onchange=e=>{LAST.date=e.target.value;upd()};
+  $$('.chips [data-d]').forEach(b=>b.onclick=()=>{LAST.date=addDays(+b.dataset.d);$('#d').value=LAST.date;upd()});
+  $$('.chips [data-r]').forEach(b=>b.onclick=()=>{const x=RC()[b.dataset.r];LAST.from=x.f;LAST.to=x.t;upd()});
+  $('#pm').onclick=()=>{if(LAST.seats>1){LAST.seats--;upd()}};$('#pp').onclick=()=>{if(LAST.seats<8){LAST.seats++;upd()}};
+  $('#go').onclick=e=>run(e.target,async()=>{if(!LAST.from||!LAST.to)return toast('اختر نقطة الانطلاق والوجهة.');addRC(LAST.from,LAST.to);await doSearch();vResults()});
+  $('#bell').onclick=e=>run(e.target,()=>askRide());
+  nextTrip()}
+const doSearch=async()=>{RES=await rpc('search_trips',{p_from:LAST.from,p_to:LAST.to,p_date:LAST.date})};
+async function askRide(){if(!LAST.from||!LAST.to)return toast('اختر نقطة الانطلاق والوجهة.');
+  const r=await rpc('create_request',{p_from:LAST.from,p_to:LAST.to,p_date:LAST.date,p_seats:LAST.seats});
+  toast(r.existing?'لديك طلب مماثل بانتظار سائق.':'تم إرسال طلبك. السائقون المتاحون الذين أُشعروا: '+r.drivers)}
+async function nextTrip(){try{const L=await rpc('my_bookings'),n=L.filter(b=>b.status==='paid'&&['open','full','departed'].includes(b.trip_status)).sort((a,b)=>new Date(a.departs_at)-new Date(b.departs_at))[0],el=$('#nx');
+  if(!el||!n)return;el.innerHTML=`<div class="item" id="nxc" style="margin-top:12px;border-color:var(--mint)"><span class="tag ok">رحلتك القادمة</span><div class="row"><b>${esc(n.from)} ← ${esc(n.to)}</b><span>${fmt(n.departs_at)}</span></div></div>`;$('#nxc').onclick=()=>vBooking(n,vHome)}catch(e){}}
+async function myReq(){const {data,error}=await sb.from('requests').select('*').eq('passenger_id',U.id).in('status',['open','matched']).order('created_at',{ascending:false}).limit(10),el=$('#mq');
+  if(!el)return;if(error)return fail(error);
+  el.innerHTML=data.length?'<h3>طلباتي</h3>'+data.map((r,i)=>`<div class="card"><div class="row"><b>${esc(r.from_place)} ← ${esc(r.to_place)}</b><span class="tag ${r.status==='matched'?'ok':''}">${r.status==='matched'?'قبل سائق':'بانتظار سائق'}</span></div><div class="note">${r.travel_date} · ${r.seats} مقعد</div>${r.status==='matched'?`<button class="btn sm" data-m="${i}">احجز وادفع</button>`:`<button class="btn ghost sm" data-c="${i}">إلغاء الطلب</button>`}</div>`).join(''):'';
+  $$('#mq [data-m]').forEach(b=>b.onclick=()=>run(b,async()=>{const t=await rpc('get_trip',{p_trip:data[b.dataset.m].trip_id});if(!t)return toast('الرحلة لم تعد متاحة.');vBook(t,vTrips)}));
+  $$('#mq [data-c]').forEach(b=>b.onclick=()=>run(b,async()=>{await rpc('cancel_request',{p_id:data[b.dataset.c].id});myReq()}))}
+const tCard=(x,i)=>{const booked=x.seats_total-x.seats_left;return `<div class="tcard" data-i="${i}"><div class="th"><b>${esc(x.from)} - ${esc(x.to)}</b><span class="rate">${x.driver.rating?`${x.driver.rating} <small>(${x.driver.reviews} تقييم)</small> <i>★</i>`:'<small>سائق جديد</small>'}</span></div><div class="tb"><div class="t1">${hhmm(x.departs_at)}${night(x.departs_at)?' <i>🌙</i>':''}${booked>0?' <span class="pill">✓ الانطلاق مؤكد</span>':''}</div><div class="two"><div><small>نقطة التجمع</small><span>${esc(x.meeting_point||'يحددها السائق')}</span></div><div><small>الوجهة${x.stops.length?' · تمر بـ':''}</small><span>${esc(x.to)}${x.stops.length?' ('+x.stops.map(esc).join('، ')+')':''}</span></div></div><div class="tf"><div class="seat"><b>${x.seats_left}</b><span>مقاعد<br>متاحة</span></div><div class="pr"><b>${x.price} دج</b> <i>‹</i><small>سعر المقعد</small></div></div><div class="note" style="margin:8px 0 0">${esc(x.driver.name)} · ${esc(x.driver.car)} ${esc(x.driver.color||'')}${x.women_only?' · 👩 للنساء فقط':''}${x.luggage_ok===false?' · 🚫 بدون أمتعة':''}</div></div></div>`};
+function vResults(){const L=RES.filter(t=>t.seats_left>=LAST.seats);
+  if(SORT==='price')L.sort((a,b)=>a.price-b.price);else if(SORT==='rate')L.sort((a,b)=>(b.driver.rating||0)-(a.driver.rating||0));else L.sort((a,b)=>new Date(a.departs_at)-new Date(b.departs_at));
+  V(`${PH(esc(LAST.from)+' ← '+esc(LAST.to),dstr(LAST.date)+' · '+LAST.seats+' مقعد')}<div class="chips" style="margin-bottom:12px">${[['time','الأبكر'],['price','الأرخص'],['rate','الأعلى تقييماً']].map(s=>`<button data-s="${s[0]}" class="${SORT===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>${L.length?L.map(tCard).join(''):'<div class="card" style="text-align:center"><div style="font-size:40px">🚕</div><b>لا توجد رحلات لهذا المسار والتاريخ بعد</b></div>'}<div class="card"><b>${L.length?'لا يناسبك موعد؟':'اطلب رحلة'}</b><p class="note">يصل طلبك للسائقين المتاحين، وعند قبول أحدهم تصير الرحلة رسمية وتدفع لتثبيت مقعدك. يرى السائقون اسمك الأول فقط، ولا يظهر رقم هاتفك للسائق إلا بعد أن تحجز معه.</p><button class="btn" id="rq">🔔 اطلب رحلة إلى ${esc(LAST.to)}</button></div>`);
+  onBack(vHome);
+  $$('.chips [data-s]').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;vResults()});
+  $$('.tcard').forEach(c=>c.onclick=()=>vBook(L[c.dataset.i],vResults));
+  $('#rq').onclick=e=>run(e.target,()=>askRide())}
+
+/* ===================== 4) الراكب: الحجز والدفع والتذكرة ===================== */
+function vBook(t,ret){let n=Math.min(LAST.seats,t.seats_left)||1;const opts=t.stops.concat([t.to]);
+  V(`${PH(esc(t.from)+' ← '+esc(t.to),fmt(t.departs_at))}<div class="card"><div class="row"><b>${esc(t.driver.name)}</b><span class="rate">${t.driver.rating||'جديد'} <i>★</i></span></div><div class="note">${esc(t.driver.car)} ${esc(t.driver.color||'')}</div><div class="note">نقطة التجمع: ${esc(t.meeting_point||'يحددها السائق')}</div>${t.women_only?'<span class="tag ok">👩 رحلة للنساء فقط</span> ':''}${t.luggage_ok===false?'<span class="tag bad">🚫 بدون أمتعة</span>':''}${t.notes?'<p class="note">'+esc(t.notes)+'</p>':''}</div><div class="card"><label>محطة النزول (السعر ثابت)</label><select id="dp">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select><label>عدد المقاعد</label><div class="step"><button id="m">−</button><b id="c">1</b><button id="p">+</button></div><div class="row" style="margin-top:8px"><b>المجموع</b><b class="price" id="tot"></b></div></div><button class="btn" id="nx2">التالي: الدفع</button>`);
+  onBack(ret);const u=()=>{$('#c').textContent=n;$('#tot').textContent=n*t.price+' دج'};u();
+  $('#m').onclick=()=>{if(n>1){n--;u()}};$('#p').onclick=()=>{if(n<t.seats_left){n++;u()}};
+  $('#nx2').onclick=()=>vPay(t,n,$('#dp').value,ret)}
+function vPay(t,n,drop,ret){const tot=n*t.price;
+  V(`${PH('الدفع',esc(t.from)+' ← '+esc(t.to))}<div class="card"><div class="row"><span>الموعد</span><b>${fmt(t.departs_at)}</b></div><div class="row"><span>النزول في</span><b>${esc(drop)}</b></div><div class="row"><span>${n} مقعد × ${t.price} دج</span><b class="price">${tot} دج</b></div></div><h3>طريقة الدفع</h3><label class="card"><input type="radio" name="pm" checked> الذهبية (بريد الجزائر)</label><label class="card"><input type="radio" name="pm"> بطاقة CIB</label><div class="card"><label>رقم البطاقة</label><input id="cn" inputmode="numeric" dir="ltr" placeholder="0000 0000 0000 0000"><p class="note" style="margin-top:8px">وضع تجريبي: لا يُسحب أي مال ولا تُحفظ بيانات البطاقة. في النسخة الحقيقية تُحوَّل إلى صفحة الدفع الرسمية.</p></div><div class="err" id="e"></div><button class="btn" id="pay">ادفع ${tot} دج</button>`);
+  onBack(()=>vBook(t,ret));
+  $('#pay').onclick=e=>run(e.target,async()=>{if($('#cn').value.replace(/\D/g,'').length<12)return $('#e').textContent='أدخل رقم بطاقة (للتجربة: أي 16 رقماً).';
+    const b=await rpc('start_checkout',{p_trip:t.id,p_seats:n,p_drop:drop}),r=await rpc('dev_confirm_payment',{p_booking:b.id});
+    if(r.result==='confirmed')vTicket(r.ticket);else{V('<h2>امتلأت الرحلة</h2><p class="sub">سيُسترجع مبلغك. اختر رحلة أخرى.</p><button class="btn" id="b2">رجوع للبحث</button>');$('#b2').onclick=vHome}})}
+function vTicket(code){V(`<div class="hero"><h2>تم الحجز ✓</h2><p class="sub">أظهر الرمز للسائق عند الصعود.</p></div><div class="card"><div class="qr" id="q"></div><div class="code">${esc(code)}</div></div><button class="btn" id="mt">عرض رحلاتي</button>`);
+  try{new QRCode($('#q'),{text:code,width:180,height:180})}catch(e){}$('#mt').onclick=()=>{TAB='trips';renderNav();show()}}
+
+/* ===================== 5) الراكب: رحلاتي وتفاصيل الحجز ===================== */
+const BST={paid:'مدفوعة',used:'مستعملة',refund_due:'استرجاع قيد المعالجة',refunded:'مُسترجعة'};
+async function vTrips(){V('<h2>رحلاتي</h2><p class="sub">جاري التحميل…</p>');
+  let L=[];try{L=await rpc('my_bookings')}catch(e){fail(e)}
+  const up=L.filter(b=>['paid','used'].includes(b.status)&&['open','full','departed'].includes(b.trip_status)).sort((a,b)=>new Date(a.departs_at)-new Date(b.departs_at)),past=L.filter(b=>!up.includes(b));
+  const card=b=>`<div class="item" data-id="${b.id}"><div class="row"><b>${esc(b.from)} ← ${esc(b.to)}</b><span class="tag ${b.status==='paid'?'ok':''}">${BST[b.status]}</span></div><div class="note">${fmt(b.departs_at)} · نزول: ${esc(b.drop_off)} · ${b.seats} مقعد · ${b.total_price} دج</div></div>`;
+  V(`<h2>رحلاتي</h2><div id="mq"></div><h3>القادمة</h3>${up.length?up.map(card).join(''):'<p class="sub">لا توجد رحلات قادمة.</p>'}<h3>السابقة</h3>${past.length?past.map(card).join(''):'<p class="sub">لا توجد رحلات سابقة.</p>'}`);
+  $$('.item').forEach(c=>c.onclick=()=>vBooking(L.find(b=>b.id===c.dataset.id),vTrips));myReq()}
+function vBooking(b,ret){const ok=['paid','used'].includes(b.status);
+  V(`${PH(esc(b.from)+' ← '+esc(b.to),fmt(b.departs_at)+' · '+BST[b.status])}${ok?`<div class="card"><div class="qr" id="q"></div><div class="code">${esc(b.ticket_code)}</div></div>`:''}${b.status==='refund_due'?'<div class="res bad">سيُسترجع مبلغك كاملاً.</div>':''}<div class="card"><div class="row"><span>النزول في</span><b>${esc(b.drop_off)}</b></div><div class="row"><span>المقاعد</span><b>${b.seats}</b></div><div class="row"><span>المبلغ</span><b class="price">${b.total_price} دج</b></div></div>${ok?'<div class="grid"><button class="btn ghost" id="bc">📞 اتصال بالسائق</button><button class="btn ghost" id="bs">↗ مشاركة الرحلة</button></div>':''}<div class="grid" style="margin-top:8px"><button class="btn ghost" id="br">🧾 الإيصال</button><button class="btn ghost" id="bp">⚠ إبلاغ عن مشكلة</button></div><div id="bx"></div>${b.status==='used'&&!b.rated?`<div class="card" style="margin-top:10px"><b>قيّم السائق</b><select id="rs2"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><input id="rn" placeholder="ملاحظة (اختياري)"><button class="btn" id="rt">إرسال التقييم</button></div>`:''}`);
+  onBack(ret);if(ok)try{new QRCode($('#q'),{text:b.ticket_code,width:170,height:170})}catch(e){}
+  if(ok){$('#bc').onclick=e=>run(e.target,async()=>{const d=await rpc('trip_driver',{p_trip:b.trip_id});if(!d)return toast('غير متاح.');$('#bx').innerHTML=`<div class="res ok">السائق: ${esc(d.name)} · <a href="tel:${esc(d.phone)}" dir="ltr">📞 ${esc(d.phone)}</a></div>`});
+    $('#bs').onclick=e=>run(e.target,async()=>{const d=await rpc('trip_driver',{p_trip:b.trip_id});if(!d)return toast('غير متاح.');
+      const t='رحلتي مع taxibook dz\nالرحلة: '+b.from+' ← '+b.to+' · '+fmt(b.departs_at)+'\nالسائق: '+d.name+'\nالسيارة: '+d.car+' · لوحة '+d.plate+'\nهاتف السائق: '+d.phone;
+      if(navigator.share){try{await navigator.share({text:t})}catch(x){}}else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')})}
+  $('#br').onclick=()=>{$('#bx').innerHTML=`<div class="card"><b>إيصال الحجز</b><div class="row"><span>رقم التذكرة</span><b dir="ltr">${esc(b.ticket_code)}</b></div><div class="row"><span>المسار</span><b>${esc(b.from)} ← ${esc(b.to)}</b></div><div class="row"><span>الموعد</span><b>${fmt(b.departs_at)}</b></div><div class="row"><span>المبلغ</span><b class="price">${b.total_price} دج</b></div><p class="note">وضع تجريبي: لا مبالغ حقيقية.</p></div>`};
+  $('#bp').onclick=e=>run(e.target,async()=>{const t=prompt('اشرح المشكلة بإيجاز:');if(!t)return;const {error}=await sb.from('cases').insert({author_id:U.id,kind:'complaint',category:'مشكلة في رحلة',trip_id:b.trip_id,body:t});if(error)throw error;toast('وصلت شكواك للإدارة')});
+  if($('#rt'))$('#rt').onclick=e=>run(e.target,async()=>{await rpc('rate_booking',{p_booking:b.id,p_stars:+$('#rs2').value,p_note:$('#rn').value.trim()||null});b.rated=true;toast('شكراً لتقييمك');vBooking(b,ret)})}
+
+/* ===================== 6) الرسائل والحساب ===================== */
+async function vInbox(){const {data,error}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(40);if(error)return fail(error);
+  V('<h2>الرسائل</h2>'+(data.length?data.map(n=>`<div class="card"${n.is_read?'':' style="border-color:var(--g)"'}><b>${esc(n.title)}</b><div class="note">${esc(n.body||'')} · ${fmt(n.created_at)}</div></div>`).join(''):'<p class="sub">لا توجد رسائل.</p>'));
+  const un=data.filter(n=>!n.is_read).map(n=>n.id);if(un.length)await sb.from('notifications').update({is_read:true}).in('id',un)}
+const HELP='<h3>المساعدة والشروط</h3><details class="card"><summary>كيف يعمل الحجز؟</summary><p class="note">ابحث عن رحلة، اختر محطة النزول وعدد المقاعد، ثم ادفع. لا يُثبَّت المقعد إلا بعد نجاح الدفع، والسعر ثابت لجميع المحطات.</p></details><details class="card"><summary>الإلغاء والاسترجاع</summary><p class="note">لا يمكن للراكب إلغاء الحجز بعد الدفع. وإذا ألغى السائق الرحلة أو لم ينفذها يُسترجع المبلغ كاملاً.</p></details><details class="card"><summary>الخصوصية</summary><p class="note">لا يظهر رقم هاتفك للسائق إلا بعد حجزك مقعداً معه، ولا يرى بقية السائقين إلا اسمك الأول. رقم CCP والوثائق يراها المدير فقط.</p></details><details class="card"><summary>الشروط (نسخة تجريبية)</summary><p class="note">هذا نص مؤقت للتجربة، وسيُستبدل بالشروط وسياسة الخصوصية النهائية قبل الإطلاق.</p></details>';
+function vMe(){const R={passenger:'راكب',driver:'سائق',admin:'مدير'}[P.role];
+  const F=[['i','رقم الهوية'],['l','رقم رخصة السياقة'],['m','نوع وطراز المركبة'],['c','اللون'],['r','رقم التسجيل'],['s','عدد المقاعد (1-8)'],['k','رقم حساب CCP لاستلام المستحقات']];
+  let h=`<h2>حسابي</h2><div class="card"><div class="row"><span>الاسم</span><b>${esc(P.full_name)}</b></div><div class="row"><span>الهاتف</span><b dir="ltr">${esc(P.phone||'')}</b></div><div class="row"><span>الدور</span><span class="tag ok">${R}</span></div></div><div class="card"><label>الجنس (يُستعمل للرحلات النسائية فقط)</label><select id="gs"><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select><div class="note">يُحدَّد مرة واحدة، ولتعديله تواصل مع الإدارة.</div><button class="btn ghost" id="gsb">حفظ</button></div>`;
+  if(P.role==='passenger'){
+    if(DRV&&DRV.status==='pending')h+='<div class="card"><span class="tag">طلب السائق قيد المراجعة</span><p class="note">ستصلك رسالة عند قرار الإدارة، ثم اضغط «تحديث».</p></div>';
+    else{if(DRV&&DRV.status==='rejected')h+=`<div class="res bad">رُفض طلبك: ${esc(DRV.reject_reason||'وثائق غير كاملة')}. عدّل بياناتك وأرسل من جديد.</div>`;
+      h+=`<h3>التسجيل كسائق</h3><div class="card">${F.map(f=>`<label>${f[1]}</label><input id="a${f[0]}">`).join('')}<label>تاريخ انتهاء الرخصة</label><input id="ale" type="date"><label>تاريخ انتهاء التأمين</label><input id="aie" type="date"><label>صور الهوية والرخصة وبطاقة المركبة</label><input id="adocs" type="file" accept="image/*" multiple><p class="note">رقم CCP يراه المدير فقط، والوثائق في مخزن خاص لا يراه غيره.</p><div class="err" id="e"></div><button class="btn" id="ap">إرسال الطلب للإدارة</button></div>`}}
+  else if(DRV)h+=`<div class="card"><b>مركبتي</b><div class="note">${esc(DRV.car_model)} ${esc(DRV.car_color||'')} · ${esc(DRV.plate)} · ${DRV.seats} مقاعد</div></div>`;
+  h+='<h3>شكوى أو اقتراح</h3><div class="card"><select id="ct"><optgroup label="شكوى"><option>عدم احترام موعد الرحلة</option><option>سوء المعاملة</option><option>مشكلة في الحجز أو الدفع</option><option>مشكلة في المركبة</option><option>عدم تنفيذ الرحلة</option></optgroup><optgroup label="اقتراح"><option>إضافة منطقة أو بلدية</option><option>إضافة خط جديد</option><option>وسيلة دفع جديدة</option><option>تحسين ميزة موجودة</option><option>الإبلاغ عن مشكلة تقنية</option></optgroup></select><label>التفاصيل</label><input id="cx"><button class="btn ghost" id="cs">إرسال</button></div>';
+  V(h+HELP+'<button class="btn ghost" id="rf">تحديث</button>');
+  $('#gs').value=P.gender||'';if(P.gender){$('#gs').disabled=true;$('#gsb').style.display='none'}
+  $('#gsb').onclick=e=>run(e.target,async()=>{const g=$('#gs').value;if(!g)return toast('اختر الجنس.');await rpc('set_my_gender',{p_gender:g});toast('تم الحفظ');await boot()});
+  $('#rf').onclick=()=>boot();
+  $('#cs').onclick=e=>run(e.target,async()=>{const o=$('#ct').selectedOptions[0];const {error}=await sb.from('cases').insert({author_id:U.id,kind:o.parentNode.label==='شكوى'?'complaint':'suggestion',category:o.textContent,body:$('#cx').value.trim()||null});if(error)throw error;$('#cx').value='';toast('وصلت للإدارة، شكراً لك')});
+  if($('#ap'))$('#ap').onclick=e=>run(e.target,async()=>{const v=k=>$('#a'+k).value.trim(),s=+v('s'),files=[...$('#adocs').files],E=$('#e');E.textContent='';
+    if(!v('i')||!v('l')||!v('m')||!v('r'))return E.textContent='أكمل بيانات الهوية والرخصة والمركبة.';
+    if(!(s>=1&&s<=8))return E.textContent='عدد المقاعد بين 1 و8.';
+    if(!files.length)return E.textContent='ارفع صور الوثائق (صورة واحدة على الأقل).';
+    const paths=[];for(const [i,f] of files.entries()){const ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg',p=`${U.id}/${Date.now()}-${i}.${ext}`;
+      const up=await sb.storage.from('driver-docs').upload(p,f,{contentType:f.type||'image/jpeg'});if(up.error)throw up.error;paths.push(p)}
+    await rpc('apply_as_driver',{p_id_number:v('i'),p_license:v('l'),p_model:v('m'),p_color:v('c'),p_plate:v('r'),p_seats:s,p_docs:{files:paths},p_ccp:v('k'),p_license_expiry:$('#ale').value||null,p_insurance_expiry:$('#aie').value||null});
+    toast('تم إرسال طلبك للإدارة');await boot()})}
+
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')boot()});
+boot();
+</script>
+</body>
+</html>
